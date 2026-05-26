@@ -227,8 +227,8 @@ public:
   void maybe_set_exit_code_from_windows ();
   void set_exit_code (DWORD n);
   _pinfo *operator -> () const {return procinfo;}
-  bool operator == (pinfo *x) const {return x->procinfo == procinfo;}
-  bool operator == (pinfo &x) const {return x.procinfo == procinfo;}
+  bool operator == (const pinfo *x) const {return x->procinfo == procinfo;}
+  bool operator == (const pinfo &x) const {return x.procinfo == procinfo;}
   bool operator == (_pinfo *x) const {return x == procinfo;}
   bool operator == (void *x) const {return procinfo == x;}
   _pinfo *operator * () const {return procinfo;}
