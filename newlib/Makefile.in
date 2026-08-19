@@ -718,6 +718,7 @@ check_PROGRAMS =
 @HAVE_LIBC_MACHINE_ARM_TRUE@	libc/machine/arm/aeabi_memcpy.c libc/machine/arm/aeabi_memcpy-armv7a.S \
 @HAVE_LIBC_MACHINE_ARM_TRUE@	libc/machine/arm/aeabi_memmove.c libc/machine/arm/aeabi_memmove-soft.S \
 @HAVE_LIBC_MACHINE_ARM_TRUE@	libc/machine/arm/aeabi_memset.c libc/machine/arm/aeabi_memset-soft.S libc/machine/arm/aeabi_memclr.c \
+@HAVE_LIBC_MACHINE_ARM_TRUE@	libc/machine/arm/tls.c libc/machine/arm/set_tls.c libc/machine/arm/read_tp.S \
 @HAVE_LIBC_MACHINE_ARM_TRUE@	libc/machine/arm/memchr-stub.c \
 @HAVE_LIBC_MACHINE_ARM_TRUE@	libc/machine/arm/memchr.S \
 @HAVE_LIBC_MACHINE_ARM_TRUE@	libc/machine/arm/memcpy-stub.c \
@@ -2040,6 +2041,9 @@ am__objects_51 = libc/ssp/libc_a-chk_fail.$(OBJEXT) \
 @HAVE_LIBC_MACHINE_ARM_TRUE@	libc/machine/arm/libc_a-aeabi_memset.$(OBJEXT) \
 @HAVE_LIBC_MACHINE_ARM_TRUE@	libc/machine/arm/libc_a-aeabi_memset-soft.$(OBJEXT) \
 @HAVE_LIBC_MACHINE_ARM_TRUE@	libc/machine/arm/libc_a-aeabi_memclr.$(OBJEXT) \
+@HAVE_LIBC_MACHINE_ARM_TRUE@	libc/machine/arm/libc_a-tls.$(OBJEXT) \
+@HAVE_LIBC_MACHINE_ARM_TRUE@	libc/machine/arm/libc_a-set_tls.$(OBJEXT) \
+@HAVE_LIBC_MACHINE_ARM_TRUE@	libc/machine/arm/libc_a-read_tp.$(OBJEXT) \
 @HAVE_LIBC_MACHINE_ARM_TRUE@	libc/machine/arm/libc_a-memchr-stub.$(OBJEXT) \
 @HAVE_LIBC_MACHINE_ARM_TRUE@	libc/machine/arm/libc_a-memchr.$(OBJEXT) \
 @HAVE_LIBC_MACHINE_ARM_TRUE@	libc/machine/arm/libc_a-memcpy-stub.$(OBJEXT) \
@@ -2724,7 +2728,9 @@ am_libc_a_OBJECTS = $(am__objects_1) \
 	libc/errno/libc_a-errno.$(OBJEXT) \
 	libc/misc/libc_a-__dprintf.$(OBJEXT) \
 	libc/misc/libc_a-unctrl.$(OBJEXT) \
-	libc/misc/libc_a-ffs.$(OBJEXT) libc/misc/libc_a-init.$(OBJEXT) \
+	libc/misc/libc_a-ffs.$(OBJEXT) \
+	libc/misc/libc_a-inittls.$(OBJEXT) \
+	libc/misc/libc_a-init.$(OBJEXT) \
 	libc/misc/libc_a-fini.$(OBJEXT) $(am__objects_30) \
 	$(am__objects_31) $(am__objects_33) $(am__objects_34) \
 	$(am__objects_36) $(am__objects_37) $(am__objects_24) \
@@ -4350,12 +4356,12 @@ libc_a_SOURCES = $(am__append_5) libc/stdlib/__adjust.c \
 	libc/reent/statr.c libc/reent/timesr.c libc/reent/unlinkr.c \
 	libc/reent/writer.c $(am__append_21) $(am__append_22) \
 	$(am__append_23) libc/errno/errno.c libc/misc/__dprintf.c \
-	libc/misc/unctrl.c libc/misc/ffs.c libc/misc/init.c \
-	libc/misc/fini.c $(am__append_24) $(am__append_25) \
-	$(am__append_26) $(am__append_27) $(am__append_28) \
-	$(am__append_29) $(am__append_30) $(am__append_31) \
-	$(am__append_32) $(am__append_33) $(am__append_34) \
-	$(am__append_35) libc/stdbit/stdc_bit_ceil.c \
+	libc/misc/unctrl.c libc/misc/ffs.c libc/misc/inittls.c \
+	libc/misc/init.c libc/misc/fini.c $(am__append_24) \
+	$(am__append_25) $(am__append_26) $(am__append_27) \
+	$(am__append_28) $(am__append_29) $(am__append_30) \
+	$(am__append_31) $(am__append_32) $(am__append_33) \
+	$(am__append_34) $(am__append_35) libc/stdbit/stdc_bit_ceil.c \
 	libc/stdbit/stdc_bit_floor.c libc/stdbit/stdc_bit_width.c \
 	libc/stdbit/stdc_count_ones.c libc/stdbit/stdc_count_zeros.c \
 	libc/stdbit/stdc_first_leading_one.c \
@@ -6866,6 +6872,8 @@ libc/misc/libc_a-unctrl.$(OBJEXT): libc/misc/$(am__dirstamp) \
 	libc/misc/$(DEPDIR)/$(am__dirstamp)
 libc/misc/libc_a-ffs.$(OBJEXT): libc/misc/$(am__dirstamp) \
 	libc/misc/$(DEPDIR)/$(am__dirstamp)
+libc/misc/libc_a-inittls.$(OBJEXT): libc/misc/$(am__dirstamp) \
+	libc/misc/$(DEPDIR)/$(am__dirstamp)
 libc/misc/libc_a-init.$(OBJEXT): libc/misc/$(am__dirstamp) \
 	libc/misc/$(DEPDIR)/$(am__dirstamp)
 libc/misc/libc_a-fini.$(OBJEXT): libc/misc/$(am__dirstamp) \
@@ -8563,6 +8571,15 @@ libc/machine/arm/libc_a-aeabi_memset-soft.$(OBJEXT):  \
 	libc/machine/arm/$(am__dirstamp) \
 	libc/machine/arm/$(DEPDIR)/$(am__dirstamp)
 libc/machine/arm/libc_a-aeabi_memclr.$(OBJEXT):  \
+	libc/machine/arm/$(am__dirstamp) \
+	libc/machine/arm/$(DEPDIR)/$(am__dirstamp)
+libc/machine/arm/libc_a-tls.$(OBJEXT):  \
+	libc/machine/arm/$(am__dirstamp) \
+	libc/machine/arm/$(DEPDIR)/$(am__dirstamp)
+libc/machine/arm/libc_a-set_tls.$(OBJEXT):  \
+	libc/machine/arm/$(am__dirstamp) \
+	libc/machine/arm/$(DEPDIR)/$(am__dirstamp)
+libc/machine/arm/libc_a-read_tp.$(OBJEXT):  \
 	libc/machine/arm/$(am__dirstamp) \
 	libc/machine/arm/$(DEPDIR)/$(am__dirstamp)
 libc/machine/arm/libc_a-memchr-stub.$(OBJEXT):  \
@@ -13253,11 +13270,14 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/arm/$(DEPDIR)/libc_a-memchr.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/arm/$(DEPDIR)/libc_a-memcpy-stub.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/arm/$(DEPDIR)/libc_a-memcpy.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@libc/machine/arm/$(DEPDIR)/libc_a-read_tp.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@libc/machine/arm/$(DEPDIR)/libc_a-set_tls.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/arm/$(DEPDIR)/libc_a-setjmp.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/arm/$(DEPDIR)/libc_a-strcmp.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/arm/$(DEPDIR)/libc_a-strcpy.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/arm/$(DEPDIR)/libc_a-strlen-stub.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/arm/$(DEPDIR)/libc_a-strlen.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@libc/machine/arm/$(DEPDIR)/libc_a-tls.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/bfin/$(DEPDIR)/libc_a-longjmp.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/bfin/$(DEPDIR)/libc_a-setjmp.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/cr16/$(DEPDIR)/libc_a-getenv.Po@am__quote@
@@ -13682,6 +13702,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@libc/misc/$(DEPDIR)/libc_a-ffs.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/misc/$(DEPDIR)/libc_a-fini.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/misc/$(DEPDIR)/libc_a-init.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@libc/misc/$(DEPDIR)/libc_a-inittls.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/misc/$(DEPDIR)/libc_a-lock.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/misc/$(DEPDIR)/libc_a-unctrl.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/posix/$(DEPDIR)/libc_a-_isatty.Po@am__quote@
@@ -17861,6 +17882,20 @@ libc/machine/arm/libc_a-aeabi_memset-soft.obj: libc/machine/arm/aeabi_memset-sof
 @AMDEP_TRUE@@am__fastdepCCAS_FALSE@	$(AM_V_CPPAS)source='libc/machine/arm/aeabi_memset-soft.S' object='libc/machine/arm/libc_a-aeabi_memset-soft.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCCAS_FALSE@	DEPDIR=$(DEPDIR) $(CCASDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCCAS_FALSE@	$(AM_V_CPPAS@am__nodep@)$(CCAS) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CCASFLAGS) $(CCASFLAGS) -c -o libc/machine/arm/libc_a-aeabi_memset-soft.obj `if test -f 'libc/machine/arm/aeabi_memset-soft.S'; then $(CYGPATH_W) 'libc/machine/arm/aeabi_memset-soft.S'; else $(CYGPATH_W) '$(srcdir)/libc/machine/arm/aeabi_memset-soft.S'; fi`
+
+libc/machine/arm/libc_a-read_tp.o: libc/machine/arm/read_tp.S
+@am__fastdepCCAS_TRUE@	$(AM_V_CPPAS)$(CCAS) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CCASFLAGS) $(CCASFLAGS) -MT libc/machine/arm/libc_a-read_tp.o -MD -MP -MF libc/machine/arm/$(DEPDIR)/libc_a-read_tp.Tpo -c -o libc/machine/arm/libc_a-read_tp.o `test -f 'libc/machine/arm/read_tp.S' || echo '$(srcdir)/'`libc/machine/arm/read_tp.S
+@am__fastdepCCAS_TRUE@	$(AM_V_at)$(am__mv) libc/machine/arm/$(DEPDIR)/libc_a-read_tp.Tpo libc/machine/arm/$(DEPDIR)/libc_a-read_tp.Po
+@AMDEP_TRUE@@am__fastdepCCAS_FALSE@	$(AM_V_CPPAS)source='libc/machine/arm/read_tp.S' object='libc/machine/arm/libc_a-read_tp.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCCAS_FALSE@	DEPDIR=$(DEPDIR) $(CCASDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCCAS_FALSE@	$(AM_V_CPPAS@am__nodep@)$(CCAS) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CCASFLAGS) $(CCASFLAGS) -c -o libc/machine/arm/libc_a-read_tp.o `test -f 'libc/machine/arm/read_tp.S' || echo '$(srcdir)/'`libc/machine/arm/read_tp.S
+
+libc/machine/arm/libc_a-read_tp.obj: libc/machine/arm/read_tp.S
+@am__fastdepCCAS_TRUE@	$(AM_V_CPPAS)$(CCAS) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CCASFLAGS) $(CCASFLAGS) -MT libc/machine/arm/libc_a-read_tp.obj -MD -MP -MF libc/machine/arm/$(DEPDIR)/libc_a-read_tp.Tpo -c -o libc/machine/arm/libc_a-read_tp.obj `if test -f 'libc/machine/arm/read_tp.S'; then $(CYGPATH_W) 'libc/machine/arm/read_tp.S'; else $(CYGPATH_W) '$(srcdir)/libc/machine/arm/read_tp.S'; fi`
+@am__fastdepCCAS_TRUE@	$(AM_V_at)$(am__mv) libc/machine/arm/$(DEPDIR)/libc_a-read_tp.Tpo libc/machine/arm/$(DEPDIR)/libc_a-read_tp.Po
+@AMDEP_TRUE@@am__fastdepCCAS_FALSE@	$(AM_V_CPPAS)source='libc/machine/arm/read_tp.S' object='libc/machine/arm/libc_a-read_tp.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCCAS_FALSE@	DEPDIR=$(DEPDIR) $(CCASDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCCAS_FALSE@	$(AM_V_CPPAS@am__nodep@)$(CCAS) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CCASFLAGS) $(CCASFLAGS) -c -o libc/machine/arm/libc_a-read_tp.obj `if test -f 'libc/machine/arm/read_tp.S'; then $(CYGPATH_W) 'libc/machine/arm/read_tp.S'; else $(CYGPATH_W) '$(srcdir)/libc/machine/arm/read_tp.S'; fi`
 
 libc/machine/arm/libc_a-memchr.o: libc/machine/arm/memchr.S
 @am__fastdepCCAS_TRUE@	$(AM_V_CPPAS)$(CCAS) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CCASFLAGS) $(CCASFLAGS) -MT libc/machine/arm/libc_a-memchr.o -MD -MP -MF libc/machine/arm/$(DEPDIR)/libc_a-memchr.Tpo -c -o libc/machine/arm/libc_a-memchr.o `test -f 'libc/machine/arm/memchr.S' || echo '$(srcdir)/'`libc/machine/arm/memchr.S
@@ -29372,6 +29407,20 @@ libc/misc/libc_a-ffs.obj: libc/misc/ffs.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/misc/libc_a-ffs.obj `if test -f 'libc/misc/ffs.c'; then $(CYGPATH_W) 'libc/misc/ffs.c'; else $(CYGPATH_W) '$(srcdir)/libc/misc/ffs.c'; fi`
 
+libc/misc/libc_a-inittls.o: libc/misc/inittls.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/misc/libc_a-inittls.o -MD -MP -MF libc/misc/$(DEPDIR)/libc_a-inittls.Tpo -c -o libc/misc/libc_a-inittls.o `test -f 'libc/misc/inittls.c' || echo '$(srcdir)/'`libc/misc/inittls.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/misc/$(DEPDIR)/libc_a-inittls.Tpo libc/misc/$(DEPDIR)/libc_a-inittls.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/misc/inittls.c' object='libc/misc/libc_a-inittls.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/misc/libc_a-inittls.o `test -f 'libc/misc/inittls.c' || echo '$(srcdir)/'`libc/misc/inittls.c
+
+libc/misc/libc_a-inittls.obj: libc/misc/inittls.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/misc/libc_a-inittls.obj -MD -MP -MF libc/misc/$(DEPDIR)/libc_a-inittls.Tpo -c -o libc/misc/libc_a-inittls.obj `if test -f 'libc/misc/inittls.c'; then $(CYGPATH_W) 'libc/misc/inittls.c'; else $(CYGPATH_W) '$(srcdir)/libc/misc/inittls.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/misc/$(DEPDIR)/libc_a-inittls.Tpo libc/misc/$(DEPDIR)/libc_a-inittls.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/misc/inittls.c' object='libc/misc/libc_a-inittls.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/misc/libc_a-inittls.obj `if test -f 'libc/misc/inittls.c'; then $(CYGPATH_W) 'libc/misc/inittls.c'; else $(CYGPATH_W) '$(srcdir)/libc/misc/inittls.c'; fi`
+
 libc/misc/libc_a-init.o: libc/misc/init.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/misc/libc_a-init.o -MD -MP -MF libc/misc/$(DEPDIR)/libc_a-init.Tpo -c -o libc/misc/libc_a-init.o `test -f 'libc/misc/init.c' || echo '$(srcdir)/'`libc/misc/init.c
 @am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/misc/$(DEPDIR)/libc_a-init.Tpo libc/misc/$(DEPDIR)/libc_a-init.Po
@@ -34663,6 +34712,34 @@ libc/machine/arm/libc_a-aeabi_memclr.obj: libc/machine/arm/aeabi_memclr.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/machine/arm/aeabi_memclr.c' object='libc/machine/arm/libc_a-aeabi_memclr.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/machine/arm/libc_a-aeabi_memclr.obj `if test -f 'libc/machine/arm/aeabi_memclr.c'; then $(CYGPATH_W) 'libc/machine/arm/aeabi_memclr.c'; else $(CYGPATH_W) '$(srcdir)/libc/machine/arm/aeabi_memclr.c'; fi`
+
+libc/machine/arm/libc_a-tls.o: libc/machine/arm/tls.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/machine/arm/libc_a-tls.o -MD -MP -MF libc/machine/arm/$(DEPDIR)/libc_a-tls.Tpo -c -o libc/machine/arm/libc_a-tls.o `test -f 'libc/machine/arm/tls.c' || echo '$(srcdir)/'`libc/machine/arm/tls.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/machine/arm/$(DEPDIR)/libc_a-tls.Tpo libc/machine/arm/$(DEPDIR)/libc_a-tls.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/machine/arm/tls.c' object='libc/machine/arm/libc_a-tls.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/machine/arm/libc_a-tls.o `test -f 'libc/machine/arm/tls.c' || echo '$(srcdir)/'`libc/machine/arm/tls.c
+
+libc/machine/arm/libc_a-tls.obj: libc/machine/arm/tls.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/machine/arm/libc_a-tls.obj -MD -MP -MF libc/machine/arm/$(DEPDIR)/libc_a-tls.Tpo -c -o libc/machine/arm/libc_a-tls.obj `if test -f 'libc/machine/arm/tls.c'; then $(CYGPATH_W) 'libc/machine/arm/tls.c'; else $(CYGPATH_W) '$(srcdir)/libc/machine/arm/tls.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/machine/arm/$(DEPDIR)/libc_a-tls.Tpo libc/machine/arm/$(DEPDIR)/libc_a-tls.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/machine/arm/tls.c' object='libc/machine/arm/libc_a-tls.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/machine/arm/libc_a-tls.obj `if test -f 'libc/machine/arm/tls.c'; then $(CYGPATH_W) 'libc/machine/arm/tls.c'; else $(CYGPATH_W) '$(srcdir)/libc/machine/arm/tls.c'; fi`
+
+libc/machine/arm/libc_a-set_tls.o: libc/machine/arm/set_tls.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/machine/arm/libc_a-set_tls.o -MD -MP -MF libc/machine/arm/$(DEPDIR)/libc_a-set_tls.Tpo -c -o libc/machine/arm/libc_a-set_tls.o `test -f 'libc/machine/arm/set_tls.c' || echo '$(srcdir)/'`libc/machine/arm/set_tls.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/machine/arm/$(DEPDIR)/libc_a-set_tls.Tpo libc/machine/arm/$(DEPDIR)/libc_a-set_tls.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/machine/arm/set_tls.c' object='libc/machine/arm/libc_a-set_tls.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/machine/arm/libc_a-set_tls.o `test -f 'libc/machine/arm/set_tls.c' || echo '$(srcdir)/'`libc/machine/arm/set_tls.c
+
+libc/machine/arm/libc_a-set_tls.obj: libc/machine/arm/set_tls.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/machine/arm/libc_a-set_tls.obj -MD -MP -MF libc/machine/arm/$(DEPDIR)/libc_a-set_tls.Tpo -c -o libc/machine/arm/libc_a-set_tls.obj `if test -f 'libc/machine/arm/set_tls.c'; then $(CYGPATH_W) 'libc/machine/arm/set_tls.c'; else $(CYGPATH_W) '$(srcdir)/libc/machine/arm/set_tls.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/machine/arm/$(DEPDIR)/libc_a-set_tls.Tpo libc/machine/arm/$(DEPDIR)/libc_a-set_tls.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/machine/arm/set_tls.c' object='libc/machine/arm/libc_a-set_tls.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/machine/arm/libc_a-set_tls.obj `if test -f 'libc/machine/arm/set_tls.c'; then $(CYGPATH_W) 'libc/machine/arm/set_tls.c'; else $(CYGPATH_W) '$(srcdir)/libc/machine/arm/set_tls.c'; fi`
 
 libc/machine/arm/libc_a-memchr-stub.o: libc/machine/arm/memchr-stub.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/machine/arm/libc_a-memchr-stub.o -MD -MP -MF libc/machine/arm/$(DEPDIR)/libc_a-memchr-stub.Tpo -c -o libc/machine/arm/libc_a-memchr-stub.o `test -f 'libc/machine/arm/memchr-stub.c' || echo '$(srcdir)/'`libc/machine/arm/memchr-stub.c

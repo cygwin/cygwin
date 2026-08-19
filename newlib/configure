@@ -992,6 +992,7 @@ enable_newlib_global_atexit
 enable_newlib_reent_small
 enable_newlib_reent_binary_compat
 enable_newlib_reent_thread_local
+enable_newlib_thread_local_storage
 enable_newlib_global_stdio_streams
 enable_newlib_fvwrite_in_streamio
 enable_newlib_fseek_optimization
@@ -1663,6 +1664,7 @@ Optional Features:
   --enable-newlib-reent-small   enable small reentrant struct support
   --enable-newlib-reent-binary-compat   enable backward binary compatibility for struct _reent
   --enable-newlib-reent-thread-local   enable thread-local storage objects as a replacment for struct _reent members
+  --enable-newlib-thread-local-storage enable the TLS runtime API
   --enable-newlib-global-stdio-streams   enable global stdio streams
   --disable-newlib-fvwrite-in-streamio    disable iov in streamio
   --disable-newlib-fseek-optimization    disable fseek optimization
@@ -2439,6 +2441,17 @@ if test "${enable_newlib_reent_thread_local+set}" = set; then :
  fi
 else
   newlib_reent_thread_local=no
+fi
+
+# Check whether --enable-newlib-thread-local-storage was given.
+if test "${enable_newlib_thread_local_storage+set}" = set; then :
+  enableval=$enable_newlib_thread_local_storage; case "${enableval}" in
+  yes) newlib_thread_local_storage=yes ;;
+  no)  newlib_thread_local_storage=no ;;
+  *) as_fn_error $? "bad value ${enableval} for newlib-thread-local-storage option" "$LINENO" 5 ;;
+ esac
+else
+  newlib_thread_local_storage=no
 fi
 
 # Check whether --enable-newlib-global-stdio-streams was given.
@@ -6663,6 +6676,14 @@ fi
 if test "${newlib_reent_thread_local}" = "yes"; then
 
 $as_echo "#define _WANT_REENT_THREAD_LOCAL 1" >>confdefs.h
+
+fi
+
+if test "${newlib_thread_local_storage}" = "yes"; then
+
+$as_echo "#define __THREAD_LOCAL_STORAGE 1" >>confdefs.h
+
+$as_echo "#define __THREAD_LOCAL_STORAGE_API 1" >>confdefs.h
 
 fi
 

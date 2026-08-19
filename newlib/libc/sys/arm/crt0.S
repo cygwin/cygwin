@@ -375,6 +375,15 @@ __change_mode:
 #endif
 	
 	bl	FUNCTION (memset)
+
+#ifdef __THREAD_LOCAL_STORAGE
+    /* Initialize TLS in local-exec mode.  */
+	ldr	a1, .LCtls_base	/* First arg: TLS block.  */
+	bl	FUNCTION (_init_tls)
+	ldr	a1, .LCtls_base	/* First arg: TLS block.  */
+	bl	FUNCTION (_set_tls)
+#endif
+
 #if !defined (ARM_RDP_MONITOR) && !defined (ARM_RDI_MONITOR)
 /* Changes by toralf: Taken from libgloss/m68k/crt0.S
    initialize target specific stuff. Only execute these
@@ -598,6 +607,10 @@ change_back:
 	.word	__bss_start__
 .LC2:
 	.word	__bss_end__
+#ifdef __THREAD_LOCAL_STORAGE
+.LCtls_base:
+	.word	__tls_base
+#endif
 #ifdef __USES_INITFINI__
 #ifdef _LITE_EXIT
 .Latexit:

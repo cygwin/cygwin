@@ -2,6 +2,7 @@ libc_a_SOURCES += \
 	%D%/__dprintf.c \
 	%D%/unctrl.c \
 	%D%/ffs.c \
+	%D%/inittls.c \
 	%D%/init.c \
 	%D%/fini.c
 
