@@ -4274,90 +4274,38 @@ fhandler_pty_slave::close_pseudoconsole (tty *ttyp, DWORD force_switch_to)
     }
 }
 
-static bool
-has_ansi_escape_sequences (const WCHAR *env)
-{
-  /* Retrieve TERM name */
-  const char *term = NULL;
-  char term_str[260];
-  if (env)
-    {
-    for (const WCHAR *p = env; *p != L'\0'; p += wcslen (p) + 1)
-      if (swscanf (p, L"TERM=%236s", term_str) == 1)
-	{
-	  term = term_str;
-	  break;
-	}
-    }
-  else
-    term = getenv ("TERM");
-
-  if (!term)
-    return false;
-
-  /* If cursor_home is not "\033[H", terminal is not supposed to
-     support ANSI escape sequences. */
-  char tinfo[260];
-  __small_sprintf (tinfo, "/usr/share/terminfo/%02x/%s", term[0], term);
-  path_conv path (tinfo);
-  WCHAR wtinfo[260];
-  path.get_wide_win32_path (wtinfo);
-  HANDLE h;
-  h = CreateFileW (wtinfo, GENERIC_READ, FILE_SHARE_READ,
-		   NULL, OPEN_EXISTING, 0, NULL);
-  if (h == NULL)
-    return false;
-  char terminfo[4096];
-  DWORD n;
-  ReadFile (h, terminfo, sizeof (terminfo), &n, 0);
-  CloseHandle (h);
-
-  int num_size = 2;
-  if (*(int16_t *)terminfo == 01036 /* MAGIC2 */)
-    num_size = 4;
-  const int name_pos = 12; /* Position of terminal name */
-  const int name_size = *(int16_t *) (terminfo + 2);
-  const int bool_count = *(int16_t *) (terminfo + 4);
-  const int num_count = *(int16_t *) (terminfo + 6);
-  const int str_count = *(int16_t *) (terminfo + 8);
-  const int str_size = *(int16_t *) (terminfo + 10);
-  const int cursor_home = 12; /* cursor_home entry index */
-  if (cursor_home >= str_count)
-    return false;
-  int str_idx_pos = name_pos + name_size + bool_count + num_size * num_count;
-  if (str_idx_pos & 1)
-    str_idx_pos ++;
-  const int16_t *str_idx = (int16_t *) (terminfo + str_idx_pos);
-  const char *str_table = (const char *) (str_idx + str_count);
-  if (str_idx + cursor_home >= (int16_t *) (terminfo + n))
-    return false;
-  if (str_idx[cursor_home] == -1)
-    return false;
-  const char *cursor_home_str = str_table + str_idx[cursor_home];
-  if (cursor_home_str >= str_table + str_size)
-    return false;
-  if (cursor_home_str >= terminfo + n)
-    return false;
-  if (strcmp (cursor_home_str, "\033[H") != 0)
-    return false;
-  return true;
-}
-
 bool
 fhandler_pty_slave::term_has_pcon_cap (const WCHAR *env)
 {
   if (get_ttyp ()->pcon_cap_checked)
     return get_ttyp ()->has_csi6n;
 
+  /* Retrieve TERM name */
+  const char *term = NULL;
+  char term_str[260];
+  if (env)
+    {
+      for (const WCHAR *p = env; *p != L'\0'; p += wcslen (p) + 1)
+	if (swscanf (p, L"TERM=%236s", term_str) == 1)
+	  {
+	    term = term_str;
+	    break;
+	  }
+    }
+  else
+    term = getenv ("TERM");
+
+  if (!term || !*term || strcmp (term, "dumb") == 0)
+    {
+      get_ttyp ()->pcon_cap_checked = true;
+      return false;
+    }
+
   DWORD n;
   char buf[1024];
   char *p;
   int len;
   int wait_cnt = 0;
-
-  /* Check if terminal has ANSI escape sequence. */
-  if (!has_ansi_escape_sequences (env))
-    goto maybe_dumb;
 
   /* Check if terminal has CSI6n */
   WaitForSingleObject (input_mutex, mutex_timeout);
@@ -4410,7 +4358,6 @@ not_has_csi6n:
   get_ttyp ()->pcon_start = false;
   get_ttyp ()->pcon_activated = false;
   ReleaseMutex (input_mutex);
-maybe_dumb:
   get_ttyp ()->pcon_cap_checked = true;
   return false;
 }
