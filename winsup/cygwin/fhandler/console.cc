@@ -902,6 +902,8 @@ fhandler_console::fix_input_mode_if_necessary ()
   bool need_processed_input =
     con.master_thread_suspended || con.disable_master_thread
     || con.need_win32_input_mode_fix || master_thread_unavailable (unit);
+  if (!(get_ttyp ()->ti.c_lflag & ISIG))
+    need_processed_input = false;
   if (need_processed_input == con.is_processed_input)
     {
       ReleaseMutex (cons_mode_mutex);
@@ -953,7 +955,7 @@ fhandler_console::set_input_mode (tty::cons_mode m, const termios *t,
       need_processed_input =
 	con.master_thread_suspended || con.disable_master_thread
 	|| con.need_win32_input_mode_fix || master_thread_unavailable (unit);
-      if (need_processed_input)
+      if (need_processed_input && (t->c_lflag & ISIG))
 	flags |= ENABLE_PROCESSED_INPUT;
       if (wincap.has_con_24bit_colors () && !con_is_legacy)
 	flags |= ENABLE_VIRTUAL_TERMINAL_INPUT;
