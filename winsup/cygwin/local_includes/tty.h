@@ -146,6 +146,10 @@ private:
   bool discard_input;
   bool stop_fwd_thread;
   bool req_fixup_pcon_cur_pos;
+  bool has_win32input_mode;
+  volatile bool win32input_mode;
+  volatile bool eow32i;
+  bool checking_win32input_mode;
 
 public:
   HANDLE from_master_nat () const { return _from_master_nat; }

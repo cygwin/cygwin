@@ -306,6 +306,10 @@ tty::init ()
   last_sig = 0;
   discard_input = false;
   stop_fwd_thread = false;
+  has_win32input_mode = false;
+  win32input_mode = false;
+  eow32i = false;
+  checking_win32input_mode = false;
 }
 
 HANDLE

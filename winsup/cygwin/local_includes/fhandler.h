@@ -1937,7 +1937,13 @@ class fhandler_termios: public fhandler_base
   virtual void release_input_mutex_if_necessary (void) {};
   virtual void discard_input () {};
   dev_t dev_referred_via;
+  static bool process_alive (DWORD pid);
+  static DWORD get_console_process_id (DWORD pid, bool match,
+				       bool cygwin = false,
+				       bool stub_only = false,
+				       bool nat = false);
 
+ public:
   /* Result status of processing keys in process_sigs(). */
   enum process_sig_state {
     signalled, /* Signalled normally */
@@ -1948,13 +1954,7 @@ class fhandler_termios: public fhandler_base
     done_with_debugger /* The key was processed (CTRL_C_EVENT was sent)
 			  for inferior of GDB. */
   };
-  static bool process_alive (DWORD pid);
-  static DWORD get_console_process_id (DWORD pid, bool match,
-				       bool cygwin = false,
-				       bool stub_only = false,
-				       bool nat = false);
 
- public:
   virtual pid_t tc_getpgid () { return 0; };
   tty_min*& tc () {return _tc;}
   fhandler_termios () :
@@ -2589,6 +2589,9 @@ private:
   HANDLE helper_h_process;
   HANDLE h_pcon_in_dupped;
   DWORD nat_pipe_owner_pid_dupped;
+  char w32i_buf[64];
+  int w32i_idx;
+  WCHAR surrogate_prev;
 
 public:
   HANDLE get_echo_handle () const { return echo_r; }
@@ -2657,6 +2660,9 @@ public:
   line_edit_status line_edit_maybe (const char *p, size_t len, termios&,
 				    ssize_t *n);
   void fixup_pcon_cursor_position (int x, int y);
+  bool handle_win32input (char *, char, size_t &,
+      bool (*func) (char *, int *, size_t &, tty *, fhandler_pty_master *));
+  WCHAR& surrogate_first () { return surrogate_prev; }
 };
 
 class fhandler_dev_null: public fhandler_base
