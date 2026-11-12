@@ -641,6 +641,12 @@ setjmp:
 	popq	%rcx
 	movq	_cygtls.stackptr(%r11),%r10
 	movq	%r10,(%rcx)
+	# Record incyg too, so longjmp can put it back: setjmp may be called
+	# inside Cygwin (e.g. from a pthread_once initializer).  jmp_buf has
+	# no free 8-byte slot on x86_64; use the 16-bit Spare field that
+	# follows FpCsr in the Windows _JUMP_BUFFER layout.
+	movl	_cygtls.incyg(%r11),%r10d
+	movw	%r10w,0x5e(%rcx)
 	decl	_cygtls.stacklock(%r11)		# release lock
 	xorl	%eax,%eax
 	ret
@@ -679,8 +685,8 @@ longjmp:
 	movq	(%rcx),%r10			# get old signal stack
 	movq	%r10,_cygtls.stackptr(%r11)	# restore
 	decl	_cygtls.stacklock(%r11)		# release lock
-	xorl	%r10d,%r10d
-	movl	%r10d,_cygtls.incyg(%r11)		# we're not in cygwin anymore
+	movzwl	0x5e(%rcx),%r10d		# incyg saved by setjmp
+	movl	%r10d,_cygtls.incyg(%r11)		# restore it
 	movq	0x8(%rcx),%rbx
 	movq	0x10(%rcx),%rsp
 	movq	0x18(%rcx),%rbp
