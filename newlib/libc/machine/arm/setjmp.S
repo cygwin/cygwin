@@ -193,6 +193,7 @@ SYM (\name):
 .macro FUNC_END name
 	RET
 	.cfi_endproc
+	.cantunwind
 	.fnend
 	SIZE (\name)
 .endm
