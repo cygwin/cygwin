@@ -226,7 +226,7 @@ jobs:
 
     # workaround problems with actions/checkout post-run step using cygwin git
     - name: Avoid actions/checkout post-run step using Cygwin git
-      run: bash -c 'rm /usr/bin/git.exe'
+      run: bash -c 'rm -f /usr/bin/git.exe'
 
   windows-stress-test:
     needs: windows-build
