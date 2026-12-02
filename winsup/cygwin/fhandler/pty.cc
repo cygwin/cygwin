@@ -4253,8 +4253,6 @@ fhandler_pty_slave::transfer_input (tty::xfer_dir dir, HANDLE from, tty *ttyp,
 		  buf[len++] = '\0';
 		else
 		  { /* arrow/function keys */
-		    /* FIXME: The current code generates cygwin terminal
-		       sequence rather than xterm sequence. */
 		    char tmp[16];
 		    const char *add =
 		      fhandler_console::get_nonascii_key (r[i], tmp);
