@@ -4541,9 +4541,10 @@ fhandler_console::doecho (const void *str, DWORD len)
 static const struct {
   int vk;
   const char *val[4];
-} keytable[] = {
+} keytable[3][26] = {{
+  /* Table for TERM=cygwin */
 	       /* NORMAL */    /* SHIFT */     /* CTRL */     /* CTRL-SHIFT */
-  /* Unmodified and Alt-modified keypad keys comply with linux console
+  /* Unmodified keypad keys comply with linux console
      SHIFT, CTRL, CTRL-SHIFT modifiers comply with xterm modifier usage */
   {VK_NUMPAD5,	{"\033[G",	"\033[1;2G",	"\033[1;5G",	"\033[1;6G"}},
   {VK_CLEAR,	{"\033[G",	"\033[1;2G",	"\033[1;5G",	"\033[1;6G"}},
@@ -4571,11 +4572,77 @@ static const struct {
   {VK_F10,	{"\033[21~",	"\033[34~",	"\033[21^",	"\033[34^"}},
   {VK_F11,	{"\033[23~",	"\033[23$",	"\033[23^",	"\033[23@"}},
   {VK_F12,	{"\033[24~",	"\033[24$",	"\033[24^",	"\033[24@"}},
-  /* CTRL-6 complies with Windows cmd console but should be fixed */
+  /* CTRL-6 complies with Windows cmd console */
   {'6',		{NULL,		NULL,		"\036",		NULL}},
   /* Table end marker */
   {0}
-};
+},
+{
+  /* Table for TERM=xterm */
+  /* All keypad keys comply with xterm compatible mode of WindowsTerminal */
+	       /* NORMAL */    /* SHIFT */     /* CTRL */     /* CTRL-SHIFT */
+  {VK_NUMPAD5,	{"\033[E",	"\033[1;2E",	"\033[1;5E",	"\033[1;6E"}},
+  {VK_CLEAR,	{"\033[E",	"\033[1;2E",	"\033[1;5E",	"\033[1;6E"}},
+  {VK_LEFT,	{"\033[D",	"\033[1;2D",	"\033[1;5D",	"\033[1;6D"}},
+  {VK_RIGHT,	{"\033[C",	"\033[1;2C",	"\033[1;5C",	"\033[1;6C"}},
+  {VK_UP,	{"\033[A",	"\033[1;2A",	"\033[1;5A",	"\033[1;6A"}},
+  {VK_DOWN,	{"\033[B",	"\033[1;2B",	"\033[1;5B",	"\033[1;6B"}},
+  {VK_PRIOR,	{"\033[5~",	"\033[5;2~",	"\033[5;5~",	"\033[5;6~"}},
+  {VK_NEXT,	{"\033[6~",	"\033[6;2~",	"\033[6;5~",	"\033[6;6~"}},
+  {VK_HOME,	{"\033[H",	"\033[1;2H",	"\033[1;5H",	"\033[1;6H"}},
+  {VK_END,	{"\033[F",	"\033[1;2F",	"\033[1;5F",	"\033[1;6F"}},
+  {VK_INSERT,	{"\033[2~",	"\033[2;2~",	"\033[2;5~",	"\033[2;6~"}},
+  {VK_DELETE,	{"\033[3~",	"\033[3;2~",	"\033[3;5~",	"\033[3;6~"}},
+  {VK_F1,	{"\033OP",	"\033[1;2P",	"\033[1;5P",	"\033[1;6P"}},
+  {VK_F2,	{"\033OQ",	"\033[1;2Q",	"\033[1;5Q",	"\033[1;6Q"}},
+  {VK_F3,	{"\033OR",	"\033[1;2R",	"\033[1;5R",	"\033[1;6R"}},
+  {VK_F4,	{"\033OS",	"\033[1;2S",	"\033[1;5S",	"\033[1;6S"}},
+  {VK_F5,	{"\033[15~",	"\033[15;2~",	"\033[15;5~",	"\033[15;6~"}},
+  {VK_F6,	{"\033[17~",	"\033[17;2~",	"\033[17;5~",	"\033[17;6~"}},
+  {VK_F7,	{"\033[18~",	"\033[18;2~",	"\033[18;5~",	"\033[18;6~"}},
+  {VK_F8,	{"\033[19~",	"\033[19;2~",	"\033[19;5~",	"\033[19;6~"}},
+  {VK_F9,	{"\033[20~",	"\033[20;2~",	"\033[20;5~",	"\033[20;6~"}},
+  {VK_F10,	{"\033[21~",	"\033[21;2~",	"\033[21;5~",	"\033[21;6~"}},
+  {VK_F11,	{"\033[23~",	"\033[23;2~",	"\033[23;5~",	"\033[23;6~"}},
+  {VK_F12,	{"\033[24~",	"\033[24;2~",	"\033[24;5~",	"\033[24;6~"}},
+  /* CTRL-6 complies with Windows cmd console */
+  {'6',		{NULL,		NULL,		"\036",		NULL}},
+  /* Table end marker */
+  {0}
+},
+{
+  /* Table for TERM=xterm (DECCKM on) */
+  /* All keypad keys comply with xterm compatible mode of WindowsTerminal */
+	       /* NORMAL */    /* SHIFT */     /* CTRL */     /* CTRL-SHIFT */
+  {VK_NUMPAD5,	{"\033OE",	"\033[1;2E",	"\033[1;5E",	"\033[1;6E"}},
+  {VK_CLEAR,	{"\033OE",	"\033[1;2E",	"\033[1;5E",	"\033[1;6E"}},
+  {VK_LEFT,	{"\033OD",	"\033[1;2D",	"\033[1;5D",	"\033[1;6D"}},
+  {VK_RIGHT,	{"\033OC",	"\033[1;2C",	"\033[1;5C",	"\033[1;6C"}},
+  {VK_UP,	{"\033OA",	"\033[1;2A",	"\033[1;5A",	"\033[1;6A"}},
+  {VK_DOWN,	{"\033OB",	"\033[1;2B",	"\033[1;5B",	"\033[1;6B"}},
+  {VK_PRIOR,	{"\033[5~",	"\033[5;2~",	"\033[5;5~",	"\033[5;6~"}},
+  {VK_NEXT,	{"\033[6~",	"\033[6;2~",	"\033[6;5~",	"\033[6;6~"}},
+  {VK_HOME,	{"\033OH",	"\033[1;2H",	"\033[1;5H",	"\033[1;6H"}},
+  {VK_END,	{"\033OF",	"\033[1;2F",	"\033[1;5F",	"\033[1;6F"}},
+  {VK_INSERT,	{"\033[2~",	"\033[2;2~",	"\033[2;5~",	"\033[2;6~"}},
+  {VK_DELETE,	{"\033[3~",	"\033[3;2~",	"\033[3;5~",	"\033[3;6~"}},
+  {VK_F1,	{"\033OP",	"\033[1;2P",	"\033[1;5P",	"\033[1;6P"}},
+  {VK_F2,	{"\033OQ",	"\033[1;2Q",	"\033[1;5Q",	"\033[1;6Q"}},
+  {VK_F3,	{"\033OR",	"\033[1;2R",	"\033[1;5R",	"\033[1;6R"}},
+  {VK_F4,	{"\033OS",	"\033[1;2S",	"\033[1;5S",	"\033[1;6S"}},
+  {VK_F5,	{"\033[15~",	"\033[15;2~",	"\033[15;5~",	"\033[15;6~"}},
+  {VK_F6,	{"\033[17~",	"\033[17;2~",	"\033[17;5~",	"\033[17;6~"}},
+  {VK_F7,	{"\033[18~",	"\033[18;2~",	"\033[18;5~",	"\033[18;6~"}},
+  {VK_F8,	{"\033[19~",	"\033[19;2~",	"\033[19;5~",	"\033[19;6~"}},
+  {VK_F9,	{"\033[20~",	"\033[20;2~",	"\033[20;5~",	"\033[20;6~"}},
+  {VK_F10,	{"\033[21~",	"\033[21;2~",	"\033[21;5~",	"\033[21;6~"}},
+  {VK_F11,	{"\033[23~",	"\033[23;2~",	"\033[23;5~",	"\033[23;6~"}},
+  {VK_F12,	{"\033[24~",	"\033[24;2~",	"\033[24;5~",	"\033[24;6~"}},
+  /* CTRL-6 complies with Windows cmd console */
+  {'6',		{NULL,		NULL,		"\036",		NULL}},
+  /* Table end marker */
+  {0}
+}};
 
 const char *
 fhandler_console::get_nonascii_key (INPUT_RECORD& input_rec, char *tmp)
@@ -4591,18 +4658,29 @@ fhandler_console::get_nonascii_key (INPUT_RECORD& input_rec, char *tmp)
   if (input_rec.Event.KeyEvent.dwControlKeyState & CTRL_PRESSED)
     modifier_index += CONTROL;
 
-  for (int i = 0; keytable[i].vk; i++)
-    if (input_rec.Event.KeyEvent.wVirtualKeyCode == keytable[i].vk)
+  int t = 1;
+  char *term = getenv ("TERM");
+  if (term && strcmp (term, "cygwin") == 0)
+    t = 0;
+  else if (device::major (myself->ctty) == DEV_CONS_MAJOR)
+    {
+      const _minor_t unit = device::minor (myself->ctty);
+      if (con.cursor_key_app_mode)
+	t = 2;
+    }
+
+  for (int i = 0; keytable[t][i].vk; i++)
+    if (input_rec.Event.KeyEvent.wVirtualKeyCode == keytable[t][i].vk)
       {
 	if ((input_rec.Event.KeyEvent.dwControlKeyState & ALT_PRESSED)
-	    && keytable[i].val[modifier_index] != NULL)
+	    && keytable[t][i].val[modifier_index] != NULL)
 	  { /* Generic ESC prefixing if Alt is pressed */
 	    tmp[0] = '\033';
-	    strcpy (tmp + 1, keytable[i].val[modifier_index]);
+	    strcpy (tmp + 1, keytable[t][i].val[modifier_index]);
 	    return tmp;
 	  }
 	else
-	  return keytable[i].val[modifier_index];
+	  return keytable[t][i].val[modifier_index];
       }
 
   if (input_rec.Event.KeyEvent.uChar.AsciiChar)
