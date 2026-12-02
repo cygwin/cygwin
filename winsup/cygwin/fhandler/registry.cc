@@ -1091,6 +1091,9 @@ open_key (const char *name, REGSAM access, DWORD wow64, bool isValue)
 	  if (hKey == (HKEY) INVALID_HANDLE_VALUE)
 	    return hKey;
 	  hParentKey = hKey;
+	  /* HKCR, HKCU and HKCC are real handles opened by fetch_hkey (),
+	     predefined handles must not be closed. */
+	  parentOpened = (hKey < HKEY_CLASSES_ROOT);
 	}
     }
   return hKey;
