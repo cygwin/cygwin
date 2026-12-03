@@ -25,7 +25,11 @@
 #define STDBIT_INTERNAL_h
 
 #ifndef UCHAR_WIDTH
+#ifdef __SCHAR_WIDTH__			/* gcc */
 #define UCHAR_WIDTH __SCHAR_WIDTH__
+#elif defined __CHAR_BIT__		/* clang */
+#define UCHAR_WIDTH __CHAR_BIT__
+#endif
 #endif
 
 #ifndef USHRT_WIDTH
@@ -41,7 +45,11 @@
 #endif
 
 #ifndef ULLONG_WIDTH
+#ifdef __LONG_LONG_WIDTH		/* gcc */
 #define ULLONG_WIDTH __LONG_LONG_WIDTH__
+#elif defined __LLONG_WIDTH__		/* clang */
+#define ULLONG_WIDTH __LLONG_WIDTH__
+#endif
 #endif
 
 #endif
