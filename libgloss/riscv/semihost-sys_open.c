@@ -9,8 +9,6 @@
 #include <string.h>
 #include <fcntl.h>
 
-extern int errno;
-
 #define SEMIHOST_MODE_R 0
 #define SEMIHOST_MODE_RPLUS 2
 #define SEMIHOST_MODE_W 4

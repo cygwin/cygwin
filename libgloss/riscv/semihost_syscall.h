@@ -5,7 +5,7 @@
 #ifndef _INTERNAL_SYSCALL_H
 #define _INTERNAL_SYSCALL_H
 
-extern int errno;
+#include <errno.h>
 
 static inline long
 __semihost_syscall (long id, long *data_block)

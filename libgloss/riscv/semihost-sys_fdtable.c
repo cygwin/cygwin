@@ -11,7 +11,6 @@
 #define RISCV_MAX_OPEN_FILES 16
 #endif
 
-extern int errno;
 extern int _open (const char *, int, ...);
 
 /* fdtable keeps track of the position of each file and is used to map stdin,
