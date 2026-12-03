@@ -37,7 +37,7 @@
 #endif
 
 #ifndef ULONG_WIDTH
-#define ULONG_WIDTH __LONG_LONG_WIDTH__
+#define ULONG_WIDTH __LONG_WIDTH__
 #endif
 
 #ifndef ULLONG_WIDTH
