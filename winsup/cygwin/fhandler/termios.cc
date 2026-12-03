@@ -334,6 +334,15 @@ fhandler_termios::process_sigs (char c, tty* ttyp, fhandler_termios *fh)
   bool with_debugger = false; /* GDB is debugging cygwin app. */
   bool with_debugger_nat = false; /* GDB is debugging non-cygwin app. */
 
+  /* Enumerating the processes below is costly, so only do it for the
+     characters handled there; keep this check in line with them.  VEOF
+     is included because line_edit() needs not_signalled_with_nat_reader
+     to decide how to treat it. */
+  if (c != '\003' && !CCEQ (ti.c_cc[VINTR], c)
+      && !CCEQ (ti.c_cc[VQUIT], c) && !CCEQ (ti.c_cc[VSUSP], c)
+      && !CCEQ (ti.c_cc[VEOF], c))
+    return not_signalled;
+
   winpids pids ((DWORD) 0);
   for (unsigned i = 0; i < pids.npids; i++)
     {
