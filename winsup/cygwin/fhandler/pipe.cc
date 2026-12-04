@@ -1066,7 +1066,6 @@ nt_create (LPSECURITY_ATTRIBUTES sa_ptr, HANDLE &r, HANDLE &w, DWORD psize,
   /* Retry NtCreateNamedPipeFile as long as the pipe name is in use.
      Retrying will probably never be necessary, but we want
      to be as robust as possible.  */
-  NTSTATUS err = STATUS_SUCCESS;
   while (!r)
     {
       static volatile ULONG pipe_unique_id;
@@ -1098,7 +1097,6 @@ nt_create (LPSECURITY_ATTRIBUTES sa_ptr, HANDLE &r, HANDLE &w, DWORD psize,
       if (NT_SUCCESS (status))
 	{
 	  debug_printf ("pipe read handle %p", r);
-	  err = STATUS_SUCCESS;
 	  break;
 	}
 
@@ -1120,17 +1118,11 @@ nt_create (LPSECURITY_ATTRIBUTES sa_ptr, HANDLE &r, HANDLE &w, DWORD psize,
 	  break;
 	default:
 	  {
-	    err = status;
-	    debug_printf ("NtCreateNamedPipeFile failed: %y", err);
+	    debug_printf ("NtCreateNamedPipeFile failed: %y", status);
 	    r = NULL;
+	    return status;
 	  }
 	}
-    }
-
-  if (err)
-    {
-      r = NULL;
-      return err;
     }
 
   debug_printf ("NtOpenFile: name %S", &pipename);
