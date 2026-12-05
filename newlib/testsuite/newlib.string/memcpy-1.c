@@ -114,8 +114,7 @@ main (void)
                          "(ret is %p, dest is %p)\n",
                          n, sa, da, ret, dest + START_COPY + da);
           
-          /* Check that content of the destination buffer
-             is the same as the source buffer, and
+          /* Check that the destination matches the original source, and
              memory outside destination buffer is not modified.  */
           for (j = 0; j < BUFF_SIZE; j++)
             if (j < START_COPY + da)
@@ -128,12 +127,12 @@ main (void)
               }
             else if (j < START_COPY + da + n)
               {
-                i = j - START_COPY - da;
-                if (dest[j] != (src + sa)[i])
+                unsigned offset = j - START_COPY - da;
+                if (dest[j] != backup_src[sa + offset])
                   print_error ("\nFailed: after memcpy of %u bytes "
                                "with src_align %u and dst_align %u, "
                                "byte %u in dest and src are not the same.\n",
-                               n, sa, da, i);
+                               n, sa, da, offset);
               }
             else if (dest[j] != 0)
               {
@@ -145,7 +144,7 @@ main (void)
 
           /* Check src is not modified.  */
           for (j = 0; j < BUFF_SIZE; j++)
-            if (src[i] != backup_src[i])
+            if (src[j] != backup_src[j])
               print_error ("\nFailed: after memcpy of %u bytes "
                            "with src_align %u and dst_align %u, "
                            "byte %u of src is modified.\n",
