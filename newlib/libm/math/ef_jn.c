@@ -181,7 +181,8 @@ static float zero  =  0.0000000000e+00;
 	ix = 0x7fffffff&hx;
     /* if Y(n,NaN) is NaN */
 	if(FLT_UWORD_IS_NAN(ix)) return x+x;
-	if(FLT_UWORD_IS_ZERO(ix)) return -one/zero;
+	/* Y(-n,0) = (-1)^n * Y(n,0) = (-1)^n * -inf */
+	if(FLT_UWORD_IS_ZERO(ix)) return (n<0 && (n&1) ? one : -one)/zero;
 	if(hx<0) return zero/zero;
 	sign = 1;
 	if(n<0){
@@ -189,8 +190,9 @@ static float zero  =  0.0000000000e+00;
 		sign = 1 - ((n&1)<<1);
 	}
 	if(n==0) return(__ieee754_y0f(x));
-	if(n==1) return(sign*__ieee754_y1f(x));
+	/* Y(n,inf) = +0 also for odd negative n: before n==1 applies the sign */
 	if(FLT_UWORD_IS_INFINITE(ix)) return zero;
+	if(n==1) return(sign*__ieee754_y1f(x));
 
 	a = __ieee754_y0f(x);
 	b = __ieee754_y1f(x);

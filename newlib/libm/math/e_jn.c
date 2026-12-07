@@ -17,7 +17,9 @@
  * of order n
  *          
  * Special cases:
- *	y0(0)=y1(0)=yn(n,0) = -inf with division by zero signal;
+ *	y0(0)=y1(0)=yn(n,0) = -inf with division by zero signal,
+ *	but yn(n,0) = +inf for odd negative n;
+ *	yn(n,inf) = +0 for every n;
  *	y0(-ve)=y1(-ve)=yn(n,-ve) are NaN with invalid signal.
  * Note 2. About jn(n,x), yn(n,x)
  *	For n=0, j0(x) is called,
@@ -231,7 +233,8 @@ static double zero  =  0.00000000000000000000e+00;
 	ix = 0x7fffffff&hx;
     /* if Y(n,NaN) is NaN */
 	if((ix|((__uint32_t)(lx|-lx))>>31)>0x7ff00000) return x+x;
-	if((ix|lx)==0) return -one/zero;
+	/* Y(-n,0) = (-1)^n * Y(n,0) = (-1)^n * -inf */
+	if((ix|lx)==0) return (n<0 && (n&1) ? one : -one)/zero;
 	if(hx<0) return zero/zero;
 	sign = 1;
 	if(n<0){
@@ -239,8 +242,9 @@ static double zero  =  0.00000000000000000000e+00;
 		sign = 1 - ((n&1)<<1);
 	}
 	if(n==0) return(__ieee754_y0(x));
-	if(n==1) return(sign*__ieee754_y1(x));
+	/* Y(n,inf) = +0 also for odd negative n: before n==1 applies the sign */
 	if(ix==0x7ff00000) return zero;
+	if(n==1) return(sign*__ieee754_y1(x));
 	if(ix>=0x52D00000) { /* x > 2**302 */
     /* (x >> n**2) 
      *	    Jn(x) = cos(x-(2n+1)*pi/4)*sqrt(2/x*pi)

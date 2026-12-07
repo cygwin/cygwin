@@ -56,7 +56,7 @@
 	    errno = EDOM;
         }
 	if (x == 0.0f){
-	    /* ynf(n,0) = -inf */
+	    /* ynf(n,0) = -inf, +inf for odd negative n */
 	    errno = ERANGE;
 	}
 	if(x>(float)X_TLOSS) {

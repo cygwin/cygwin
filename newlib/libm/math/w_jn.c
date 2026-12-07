@@ -17,7 +17,8 @@
  * of order n
  *          
  * Special cases:
- *	y0(0)=y1(0)=yn(n,0) = -inf with division by zero signal;
+ *	y0(0)=y1(0)=yn(n,0) = -inf with division by zero signal,
+ *	but yn(n,0) = +inf for odd negative n;
  *	y0(-ve)=y1(-ve)=yn(n,-ve) are NaN with invalid signal.
  * Note 2. About jn(n,x), yn(n,x)
  *	For n=0, j0(x) is called,
@@ -82,7 +83,7 @@
 	    errno = EDOM;
         }
         if(x == 0.0){
-	    /* yn(0) = -inf */
+	    /* yn(n,0) = -inf, +inf for odd negative n */
 	    errno = ERANGE;
         }
 	if(x>X_TLOSS) {
