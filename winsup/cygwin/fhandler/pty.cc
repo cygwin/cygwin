@@ -5099,15 +5099,10 @@ fhandler_pty_slave::release_ownership_of_nat_pipe (tty *ttyp,
 DWORD
 fhandler_pty_common::attach_console_temporarily (DWORD target_pid)
 {
-  DWORD resume_pid = 0;
   acquire_attach_mutex (mutex_timeout);
   if (target_pid == GetCurrentProcessId ())
     return target_pid;
-  pinfo pinfo_resume (myself->ppid);
-  if (pinfo_resume)
-    resume_pid = pinfo_resume->dwProcessId;
-  if (!resume_pid)
-    resume_pid = get_console_process_id (myself->dwProcessId, false);
+  DWORD resume_pid = get_console_process_id (myself->dwProcessId, false);
   bool console_exists = fhandler_console::exists ();
   if (!console_exists || resume_pid)
     {
