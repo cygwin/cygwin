@@ -18,7 +18,11 @@
     return y;
   if (__fpclassifyf(y) == FP_NAN)
     return x;
-  
+  /* Of different signs, the negative one: -0 is smaller than +0, as in
+     other C libraries.  */
+  if (signbit (x) != signbit (y))
+    return signbit (x) ? x : y;
+
   return x < y ? x : y;
 }
 

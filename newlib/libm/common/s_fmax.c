@@ -45,7 +45,11 @@ ANSI C, POSIX.
     return y;
   if (__fpclassifyd(y) == FP_NAN)
     return x;
-  
+  /* Of different signs, the positive one: +0 is larger than -0, as in
+     other C libraries.  */
+  if (signbit (x) != signbit (y))
+    return signbit (x) ? y : x;
+
   return x > y ? x : y;
 }
 
