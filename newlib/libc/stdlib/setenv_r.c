@@ -43,8 +43,8 @@ extern char *_findenv_r (struct _reent *, const char *, int *);
  * _setenv_r --
  *	Set the value of the environmental variable "name" to be
  *	"value".  If rewrite is set, replace any current value.
- *	If "name" contains equal sign, -1 is returned, and errno is
- *	set to EINVAL;
+ *	If "name" is NULL, empty or contains equal sign, -1 is returned, 
+ *	and errno is set to EINVAL;
  */
 
 int
@@ -57,7 +57,8 @@ _setenv_r (struct _reent *reent_ptr,
   register char *C;
   int l_value, offset;
 
-  if (strchr(name, '='))
+  /* Name cannot be NULL, empty, or contain an equal sign.  */ 
+  if (name == NULL || name[0] == '\0' || strchr(name, '='))
     {
       errno = EINVAL;
       return -1;
