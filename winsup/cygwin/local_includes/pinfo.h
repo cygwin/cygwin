@@ -154,6 +154,12 @@ public:
     /* Below is true for GDB with non-cygwin inferior */
     return !cygwin_pid (wpid_debuggee_maybe);
   }
+  inline bool is_gdb_with_foreground_inferior (pid_t tty_pgid)
+  {
+    if (pgid == tty_pgid) /* GDB is the foreground process */
+      return false;
+    return !!wpid_debuggee_maybe;
+  }
   inline bool is_cygwin_inferior_being_debugged ()
   {
     if (cygstarted)
