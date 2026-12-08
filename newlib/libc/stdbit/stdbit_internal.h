@@ -45,7 +45,7 @@
 #endif
 
 #ifndef ULLONG_WIDTH
-#ifdef __LONG_LONG_WIDTH		/* gcc */
+#ifdef __LONG_LONG_WIDTH__		/* gcc */
 #define ULLONG_WIDTH __LONG_LONG_WIDTH__
 #elif defined __LLONG_WIDTH__		/* clang */
 #define ULLONG_WIDTH __LLONG_WIDTH__
