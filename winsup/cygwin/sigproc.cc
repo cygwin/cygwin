@@ -332,8 +332,9 @@ proc_subproc (DWORD what, uintptr_t val)
     scan_wait:
       /* Scan the linked list of wait()ing threads.  If a wait's parameters
 	 match this pid, then activate it.  */
-      for (w = &waitq_head; w->next != NULL; w = w->next)
+      for (w = &waitq_head; w->next != NULL; )
 	{
+	  waitq *cur = w->next;
 	  if ((potential_match = checkstate (w)) > 0)
 	    sigproc_printf ("released waiting thread");
 	  else if (!clearing && !(w->next->options & WNOHANG) && potential_match < 0)
@@ -351,8 +352,10 @@ proc_subproc (DWORD what, uintptr_t val)
 		system_printf ("couldn't wake up wait event %p, %E", oldw);
 	      w->next = w->next->next;
 	    }
-	  if (w->next == NULL)
-	    break;
+	  /* Advance only if cur is still queued.  If it was unlinked,
+	     w->next already points to the next, unexamined waiter. */
+	  if (w->next == cur)
+	    w = cur;
 	}
 
       if (!clearing)
