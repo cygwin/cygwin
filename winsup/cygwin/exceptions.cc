@@ -2083,10 +2083,21 @@ _cygtls::call_signal_handler ()
 	}
       unlock ();
 
-      incyg = incyg_orig;
+      /* Keep incyg set while set_signal_mask() may call sig_dispatch_pending()
+	 which sends a self __SIGFLUSH and waits for the signal thread to
+	 handle it.  If a signal for this thread is queued at that time,
+	 the signal thread must not try to suspend us: we are blocked in
+	 a Windows wait inside sig_send(), so it would see the PC in ntdll,
+	 fail, and retry for a long time while we wait for it to finish
+	 the very queue scan that tries to deliver to us.  With incyg set,
+	 the signal is armed via interrupt_setup() and handled by the loop
+	 above. */
+      incyg = 1;
 
       set_signal_mask (_my_tls.sigmask, (this_sa_flags & SA_SIGINFO)
 					? context1.uc_sigmask : this_oldmask);
+
+      incyg = incyg_orig;
       if (this_errno >= 0)
 	set_errno (this_errno);
     }
