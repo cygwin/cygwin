@@ -16,7 +16,7 @@ override CC = @MINGW_CC@
 override CXX = @MINGW_CXX@
 AM_CPPFLAGS =
 
-noinst_PROGRAMS = cygrun cygload winchild pty-native-input
+noinst_PROGRAMS = cygrun cygload winchild pty-native-input singlestep-unload
 
 cygrun_SOURCES = \
 	../cygrun.c
@@ -32,3 +32,7 @@ winchild_LDADD=-lntdll
 
 pty_native_input_SOURCES = \
 	pty-native-input.c
+
+singlestep_unload_SOURCES = \
+	singlestep-unload.cc
+singlestep_unload_LDFLAGS = -static -Wl,-e,singlestep_unload_CRTStartup -Wl,--disable-high-entropy-va
