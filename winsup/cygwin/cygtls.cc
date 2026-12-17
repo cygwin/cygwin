@@ -84,6 +84,8 @@ _cygtls::fixup_after_fork ()
     }
   stacklock = 0;
   signal_arrived = NULL;
+  /* Copied with the parent's stack, but sigdelegate_pending is NO_COPY. */
+  sigdelegate_armed = false;
   locals.select.sockevt = NULL;
   locals.cw_timer = NULL;
   locals.cw_timer_inuse = false;

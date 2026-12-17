@@ -930,20 +930,134 @@ sig_handle_tty_stop (int sig, siginfo_t *, void *)
 } /* end extern "C" */
 
 #ifdef __x86_64__
-static LONG CALLBACK
-singlestep_handler (EXCEPTION_POINTERS *ep)
+/* Number of threads with a signal delivery armed for sigdelegate_handler().
+   The handlers run for every exception of every thread, so keep the common
+   case cheap and avoid looking at _my_tls for threads Cygwin did not set
+   up. */
+static volatile LONG NO_COPY sigdelegate_pending;
+
+static PVOID NO_COPY sigdelegate_veh;
+static PVOID NO_COPY sigdelegate_vch;
+
+/* ME is _my_tls.  It is at a fixed offset below the stack base.  For a
+   thread Cygwin did not set up, with a shallow stack, it may lie below
+   StackLimit, in memory that is not committed, and reading it would fault
+   inside the handler.  So check that the start of the _cygtls is at or above
+   StackLimit, which means all of it, up to StackBase, is committed.  Unlike
+   DLL_THREAD_DETACH in dll_entry(), do not compare with the address of a
+   local variable: with sigaltstack the handlers can run on an alternate
+   stack, and Cygwin does not update the TEB for it. */
+static bool
+sigdelegate_tls_usable (_cygtls& me)
 {
-  if (_my_tls.suspend_on_exception)
-    {
-      _my_tls.in_singlestep_handler = true;
-      RtlWakeAddressSingle ((void *) &_my_tls.in_singlestep_handler);
-      while (_my_tls.suspend_on_exception)
-	; /* Don't call yield() to prevent the thread
-	     from being suspended in the kernel. */
-      if (ep->ExceptionRecord->ExceptionCode == (DWORD) STATUS_SINGLE_STEP)
-	return EXCEPTION_CONTINUE_EXECUTION;
-    }
+  return (PBYTE) &me >= (PBYTE) NtCurrentTeb ()->Tib.StackLimit
+	 && me.isinitialized ();
+}
+
+/* Complete a signal delivery armed by interrupt_now() on the target thread
+   itself, like aarch64's sigdelayed_impl: run the handler and clean up the
+   TLS signal stack, then let the exception dispatcher restore the
+   interrupted context.  Returns false if no delivery is armed for this
+   thread.  */
+static bool
+sigdelegate_deliver (EXCEPTION_POINTERS *ep)
+{
+  _cygtls& me = _my_tls;
+  if (!sigdelegate_tls_usable (me))
+    return false;
+  if (!me.sigdelegate_armed)
+    return false;
+
+  me.sigdelegate_armed = false;
+  InterlockedDecrement (&sigdelegate_pending);
+
+  /* interrupt_now() only armed the trap when TF was clear, so the TF is
+     ours.  Clear it in the context we may return to. */
+  ep->ContextRecord->EFlags &= ~0x100;
+
+  int backup_errno = me.saved_errno;
+
+  me.call_signal_handler ();
+
+  me.lock ();
+
+  if (backup_errno >= 0)
+    *me.errno_addr = backup_errno;
+
+  /* Pop the interrupted Rip pushed by interrupt_now() and clear the slot,
+     like the tail of sigdelayed / aarch64's sigdelayed_impl. */
+  me.pop ();
+  InterlockedExchange64 ((LONG64 *) me.stackptr, 0);
+
+  me.incyg = 0;
+  me.unlock ();
+  return true;
+}
+
+/* Vectored exception handler called on the target thread itself when the
+   trap set by interrupt_now() (TF) or the thread's own exception arrives.
+   The signal was armed by interrupt_now(), but instead of redirecting the
+   target's Rip to sigdelayed from the signal thread, the delivery is
+   completed here on the target thread, like aarch64's sigdelayed_impl.  */
+static LONG CALLBACK
+sigdelegate_handler (EXCEPTION_POINTERS *ep)
+{
+  if (!sigdelegate_pending)
+    return EXCEPTION_CONTINUE_SEARCH;
+  if (!sigdelegate_deliver (ep))
+    return EXCEPTION_CONTINUE_SEARCH;
+
+  /* A stepped instruction traps with STATUS_SINGLE_STEP: swallow it and
+     resume at the next instruction.  Any other exception (the exception
+     the stepped instruction raised) is left to the normal SEH handling,
+     which turns it into a Cygwin signal in exception::handle(). */
+  if (ep->ExceptionRecord->ExceptionCode == (DWORD) STATUS_SINGLE_STEP)
+    return EXCEPTION_CONTINUE_EXECUTION;
   return EXCEPTION_CONTINUE_SEARCH;
+}
+
+/* Another vectored exception handler registered ahead of ours can consume
+   our single step and resume the thread with EXCEPTION_CONTINUE_EXECUTION.
+   sigdelegate_handler() then never runs and the delivery would stay armed
+   forever.  Windows calls vectored continue handlers with the context about
+   to be resumed, so complete the delivery here in that case.  */
+static LONG CALLBACK
+sigdelegate_continue_handler (EXCEPTION_POINTERS *ep)
+{
+  if (!sigdelegate_pending)
+    return EXCEPTION_CONTINUE_SEARCH;
+  sigdelegate_deliver (ep);
+  return EXCEPTION_CONTINUE_SEARCH;
+}
+
+static bool
+register_sigdelegate_handler ()
+{
+  if (!sigdelegate_veh)
+    sigdelegate_veh = AddVectoredExceptionHandler (0, sigdelegate_handler);
+  if (!sigdelegate_vch)
+    sigdelegate_vch = AddVectoredContinueHandler (1,
+						  sigdelegate_continue_handler);
+  return sigdelegate_veh != NULL && sigdelegate_vch != NULL;
+}
+
+/* A program can load the DLL dynamically and unload it with FreeLibrary().
+   The handlers would then stay in the process-wide lists, pointing into
+   unmapped code, so drop them in dll_entry() when the DLL is unloaded.
+   NO_COPY, as a forked child does not inherit the registration. */
+void
+sigdelegate_handler_unregister ()
+{
+  if (sigdelegate_veh)
+    {
+      RemoveVectoredExceptionHandler (sigdelegate_veh);
+      sigdelegate_veh = NULL;
+    }
+  if (sigdelegate_vch)
+    {
+      RemoveVectoredContinueHandler (sigdelegate_vch);
+      sigdelegate_vch = NULL;
+    }
 }
 #endif
 
@@ -1022,41 +1136,40 @@ _cygtls::interrupt_now (CONTEXT *cx, siginfo_t& si, void *handler,
   else
     {
 #ifdef __x86_64__
-      /* When the Rip points to an instruction that causes an exception,
-	 modifying Rip and calling ResumeThread() may sometimes result in
-	 a crash. To prevent this, advance execution by a single instruction
-	 by setting the trap flag (TF) before calling ResumeThread(). This
-	 will trigger either STATUS_SINGLE_STEP or the exception caused by
-	 the instruction that Rip originally pointed to. By suspending the
-	 targeted thread within singlestep_handler(), Rip no longer points
-	 to the problematic instruction, allowing safe handling of the
-	 interrupt.  As a result, Rip can be adjusted appropriately,
-	 and the thread can resume execution without unexpected crashes. */
+      /* When the Rip points to an instruction that causes an exception, or
+	 the thread is suspended in the middle of a kernel exception dispatch,
+	 modifying its Rip and resuming it may crash.  So do not redirect its
+	 Rip at all.  Arm the signal and set TF; when the thread runs it traps
+	 into sigdelegate_handler(), which runs the signal handler on the
+	 thread itself and lets the dispatcher restore the context, much like
+	 aarch64's sigdelayed_impl.  setup_handler() resumes the thread after
+	 we return; there is no wait and no in-flight single step to hand over
+	 on timeout.  */
       if (!inside_kernel (cx, true))
 	{
-	  HANDLE h_veh = AddVectoredExceptionHandler (0, singlestep_handler);
-	  cx->EFlags |= 0x100; /* Set TF (setup single step execution) */
-	  SetThreadContext (*this, cx);
-	  suspend_on_exception = true;
-	  in_singlestep_handler = false;
-	  bool bool_false = false;
-	  NTSTATUS status = STATUS_SUCCESS;
-	  ResumeThread (*this);
-	  while (!in_singlestep_handler && NT_SUCCESS (status))
-	    {
-	      LARGE_INTEGER timeout;
-	      timeout.QuadPart = -100000ULL; /* 10ms */
-	      status = RtlWaitOnAddress (&in_singlestep_handler, &bool_false,
-					 sizeof (bool), &timeout);
-	      if (status == STATUS_TIMEOUT)
-		break;
-	    }
-	  SuspendThread (*this);
-	  GetThreadContext (*this, cx);
-	  RemoveVectoredExceptionHandler (h_veh);
-	  suspend_on_exception = false;
-	  if (!NT_SUCCESS (status) || status == STATUS_TIMEOUT)
+	  /* If TF is already set, a debugger (e.g. ssp) owns the single step.
+	     Do not set it again or assume the trap will reach us: decline the
+	     interrupt and let setup_handler() retry later. */
+	  if (cx->EFlags & 0x100)
 	    return false; /* Not interrupted */
+	  if (!register_sigdelegate_handler ())
+	    return false; /* Not interrupted */
+	  DWORD64 &ip = cx->_CX_instPtr;
+	  push (ip);
+	  interrupt_setup (si, handler, siga);
+	  pop ();		/* the VEH calls the handler, no sigdelayed */
+	  cx->EFlags |= 0x100;	/* Set TF: force a trap into the VEH */
+	  sigdelegate_armed = true;
+	  InterlockedIncrement (&sigdelegate_pending);
+	  if (!SetThreadContext (*this, cx))
+	    {
+	      sigdelegate_armed = false;
+	      InterlockedDecrement (&sigdelegate_pending);
+	      current_sig = 0;
+	      pop ();		/* discard the interrupted Rip we pushed */
+	      return false; /* Not interrupted */
+	    }
+	  return true;
 	}
 #endif
       DWORD64 &ip = cx->_CX_instPtr;
