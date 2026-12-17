@@ -203,8 +203,9 @@ public: /* Do NOT remove this public: line, it's a marker for gentls_offsets. */
   __tlsstack_t *stackptr;
   __tlsstack_t stack[TLS_STACK_SIZE];
   unsigned initialized;
-  volatile bool suspend_on_exception;
-  volatile bool in_singlestep_handler;
+  /* A non-incyg signal delivery is armed and will be completed by
+     sigdelegate_handler() on this thread. */
+  volatile bool sigdelegate_armed;
 
 public: /* Do NOT remove this public: line, it's a marker for gentls_offsets. */
   void init_thread (void *, DWORD (*) (void *, void *));
