@@ -30,6 +30,7 @@ class cygthread
   HANDLE notify_detached;
   void create ();
   static void CALLBACK async_create (ULONG_PTR);
+  void start_detached ();
  public:
   bool terminate_thread ();
   static DWORD stub (VOID *);
@@ -49,7 +50,7 @@ class cygthread
   : __name (name), func ((LPTHREAD_START_ROUTINE) start), arglen (0),
     arg (param), notify_detached (NULL)
   {
-    QueueUserAPC (async_create, GetCurrentThread (), (ULONG_PTR) this);
+    start_detached ();
   }
   cygthread (LPTHREAD_START_ROUTINE start, LPVOID param, const char *name, HANDLE notify = NULL)
   : __name (name), func (start), arglen (0), arg (param),
@@ -61,7 +62,7 @@ class cygthread
   : __name (name), func ((LPTHREAD_START_ROUTINE) start), arglen (n),
     arg (param), notify_detached (NULL)
   {
-    QueueUserAPC (async_create, GetCurrentThread (), (ULONG_PTR) this);
+    start_detached ();
   }
   cygthread () {};
   static void init ();
