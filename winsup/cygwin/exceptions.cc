@@ -658,6 +658,31 @@ myfault_altstack_handler (EXCEPTION_POINTERS *exc)
   return EXCEPTION_CONTINUE_SEARCH;
 }
 
+/* Kept so that the handler can be removed when the DLL is unloaded with
+   FreeLibrary.  NO_COPY, as a forked child registers its own in
+   dll_crt0_0 and does not inherit the registration. */
+static PVOID NO_COPY myfault_altstack_vch;
+
+void
+myfault_altstack_handler_register ()
+{
+  if (!myfault_altstack_vch)
+    myfault_altstack_vch
+      = AddVectoredContinueHandler (0, myfault_altstack_handler);
+}
+
+/* The handler lives in this DLL, so it must not stay registered after the
+   DLL has been unloaded with FreeLibrary. */
+void
+myfault_altstack_handler_unregister ()
+{
+  if (myfault_altstack_vch)
+    {
+      RemoveVectoredContinueHandler (myfault_altstack_vch);
+      myfault_altstack_vch = NULL;
+    }
+}
+
 /* Main exception handler. */
 EXCEPTION_DISPOSITION
 exception::handle (EXCEPTION_RECORD *e, exception_list *frame, CONTEXT *in,
