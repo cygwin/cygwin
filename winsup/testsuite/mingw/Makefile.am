@@ -16,7 +16,7 @@ override CC = @MINGW_CC@
 override CXX = @MINGW_CXX@
 AM_CPPFLAGS =
 
-noinst_PROGRAMS = cygrun cygload winchild pty-native-input singlestep-unload dynload-signal
+noinst_PROGRAMS = cygrun cygload winchild pty-native-input singlestep-unload dynload-signal unload-continue
 
 cygrun_SOURCES = \
 	../cygrun.c
@@ -40,3 +40,7 @@ singlestep_unload_LDFLAGS = -static -Wl,-e,singlestep_unload_CRTStartup -Wl,--di
 dynload_signal_SOURCES = \
 	dynload-signal.cc
 dynload_signal_LDFLAGS = -static -Wl,-e,dynload_signal_CRTStartup -Wl,--disable-high-entropy-va
+
+unload_continue_SOURCES = \
+	unload-continue.cc
+unload_continue_LDFLAGS = -static -Wl,-e,unload_continue_CRTStartup -Wl,--disable-high-entropy-va
