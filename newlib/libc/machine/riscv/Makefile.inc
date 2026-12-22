@@ -24,6 +24,8 @@ libc_a_SOURCES += \
 	%D%/strcat.c \
 	%D%/strchr-asm.S \
 	%D%/strchr.c \
+	%D%/strchrnul-asm.S \
+	%D%/strchrnul.c \
 	%D%/strcmp-asm.S \
 	%D%/strcmp.S \
 	%D%/strcpy-asm.S \
