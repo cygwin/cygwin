@@ -967,6 +967,15 @@ sigdelegate_deliver (EXCEPTION_POINTERS *ep)
     return false;
   if (!me.sigdelegate_armed)
     return false;
+  /* While Windows dispatches our step, a handler ahead of ours can raise an
+     exception of its own.  Taking it for the step disarms the delivery and
+     leaves the real step without a handler.  Such an exception is raised
+     below the CONTEXT which Windows stored on the stack for the step.  Do
+     not check for TF instead: it is not set in the context of a fault which
+     Windows was already dispatching when interrupt_now() set TF. */
+  if (ep->ExceptionRecord->ExceptionCode != (DWORD) STATUS_SINGLE_STEP
+      && ep->ContextRecord->Rsp < me.sigdelegate_sp - sizeof (CONTEXT))
+    return false;
 
   me.sigdelegate_armed = false;
   InterlockedDecrement (&sigdelegate_pending);
@@ -1159,6 +1168,7 @@ _cygtls::interrupt_now (CONTEXT *cx, siginfo_t& si, void *handler,
 	  interrupt_setup (si, handler, siga);
 	  pop ();		/* the VEH calls the handler, no sigdelayed */
 	  cx->EFlags |= 0x100;	/* Set TF: force a trap into the VEH */
+	  sigdelegate_sp = cx->_CX_stackPtr;
 	  sigdelegate_armed = true;
 	  InterlockedIncrement (&sigdelegate_pending);
 	  if (!SetThreadContext (*this, cx))
