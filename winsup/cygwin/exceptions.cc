@@ -955,12 +955,13 @@ sigdelegate_tls_usable (_cygtls& me)
 }
 
 /* Complete a signal delivery armed by interrupt_now() on the target thread
-   itself, like aarch64's sigdelayed_impl: run the handler and clean up the
-   TLS signal stack, then let the exception dispatcher restore the
-   interrupted context.  Returns false if no delivery is armed for this
-   thread.  */
+   itself.  RESUME says that the thread is about to resume from this context:
+   point it at sigdelayed then, so that the handler runs outside of the
+   exception dispatcher.  Otherwise run the handler here, like aarch64's
+   sigdelayed_impl, and let the exception go on to SEH.  Returns false if no
+   delivery is armed for this thread.  */
 static bool
-sigdelegate_deliver (EXCEPTION_POINTERS *ep)
+sigdelegate_deliver (EXCEPTION_POINTERS *ep, bool resume)
 {
   _cygtls& me = _my_tls;
   if (!sigdelegate_tls_usable (me))
@@ -984,6 +985,17 @@ sigdelegate_deliver (EXCEPTION_POINTERS *ep)
      ours.  Clear it in the context we may return to. */
   ep->ContextRecord->EFlags &= ~0x100;
 
+  if (resume)
+    {
+      /* Replace the Rip pushed by interrupt_now() with the resume address
+	 and continue in sigdelayed, which calls the handler and pops it. */
+      me.lock ();
+      me.stackptr[-1] = (__tlsstack_t) ep->ContextRecord->Rip;
+      me.unlock ();
+      ep->ContextRecord->Rip = (DWORD64) sigdelayed;
+      return true;
+    }
+
   int backup_errno = me.saved_errno;
 
   me.call_signal_handler ();
@@ -1006,23 +1018,22 @@ sigdelegate_deliver (EXCEPTION_POINTERS *ep)
 /* Vectored exception handler called on the target thread itself when the
    trap set by interrupt_now() (TF) or the thread's own exception arrives.
    The signal was armed by interrupt_now(), but instead of redirecting the
-   target's Rip to sigdelayed from the signal thread, the delivery is
-   completed here on the target thread, like aarch64's sigdelayed_impl.  */
+   target's Rip to sigdelayed from the signal thread, which may crash, the
+   delivery is completed by the target thread itself.  */
 static LONG CALLBACK
 sigdelegate_handler (EXCEPTION_POINTERS *ep)
 {
   if (!sigdelegate_pending)
     return EXCEPTION_CONTINUE_SEARCH;
-  if (!sigdelegate_deliver (ep))
+  bool step = ep->ExceptionRecord->ExceptionCode == (DWORD) STATUS_SINGLE_STEP;
+  if (!sigdelegate_deliver (ep, step))
     return EXCEPTION_CONTINUE_SEARCH;
 
   /* A stepped instruction traps with STATUS_SINGLE_STEP: swallow it and
-     resume at the next instruction.  Any other exception (the exception
-     the stepped instruction raised) is left to the normal SEH handling,
-     which turns it into a Cygwin signal in exception::handle(). */
-  if (ep->ExceptionRecord->ExceptionCode == (DWORD) STATUS_SINGLE_STEP)
-    return EXCEPTION_CONTINUE_EXECUTION;
-  return EXCEPTION_CONTINUE_SEARCH;
+     resume in sigdelayed, which returns to the next instruction.  Any other
+     exception is left to the normal SEH handling, which turns it into a
+     Cygwin signal in exception::handle(). */
+  return step ? EXCEPTION_CONTINUE_EXECUTION : EXCEPTION_CONTINUE_SEARCH;
 }
 
 /* Another vectored exception handler registered ahead of ours can consume
@@ -1035,7 +1046,7 @@ sigdelegate_continue_handler (EXCEPTION_POINTERS *ep)
 {
   if (!sigdelegate_pending)
     return EXCEPTION_CONTINUE_SEARCH;
-  sigdelegate_deliver (ep);
+  sigdelegate_deliver (ep, true);
   return EXCEPTION_CONTINUE_SEARCH;
 }
 
@@ -1149,11 +1160,10 @@ _cygtls::interrupt_now (CONTEXT *cx, siginfo_t& si, void *handler,
 	 the thread is suspended in the middle of a kernel exception dispatch,
 	 modifying its Rip and resuming it may crash.  So do not redirect its
 	 Rip at all.  Arm the signal and set TF; when the thread runs it traps
-	 into sigdelegate_handler(), which runs the signal handler on the
-	 thread itself and lets the dispatcher restore the context, much like
-	 aarch64's sigdelayed_impl.  setup_handler() resumes the thread after
-	 we return; there is no wait and no in-flight single step to hand over
-	 on timeout.  */
+	 into sigdelegate_handler(), which completes the delivery on the thread
+	 itself, after a step by resuming it in sigdelayed.  setup_handler()
+	 resumes the thread after we return; there is no wait and no in-flight
+	 single step to hand over on timeout.  */
       if (!inside_kernel (cx, true))
 	{
 	  /* If TF is already set, a debugger (e.g. ssp) owns the single step.
@@ -1166,7 +1176,7 @@ _cygtls::interrupt_now (CONTEXT *cx, siginfo_t& si, void *handler,
 	  DWORD64 &ip = cx->_CX_instPtr;
 	  push (ip);
 	  interrupt_setup (si, handler, siga);
-	  pop ();		/* the VEH calls the handler, no sigdelayed */
+	  pop ();		/* sigdelegate_deliver() does the call */
 	  cx->EFlags |= 0x100;	/* Set TF: force a trap into the VEH */
 	  sigdelegate_sp = cx->_CX_stackPtr;
 	  sigdelegate_armed = true;
