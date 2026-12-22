@@ -278,6 +278,20 @@ cygthread::async_create (ULONG_PTR arg)
   that->zap_h ();
 }
 
+/* Start a thread that is never waited for.  Normally this is done with an
+   APC, which runs at process start because the loader drains the queued
+   APCs before the entry point.  After LoadLibrary nothing drains the APC
+   queue of the loading thread, so the thread would not start until that
+   thread waits alertably.  Create it at once in that case.  */
+void
+cygthread::start_detached ()
+{
+  if (dynamically_loaded)
+    async_create ((ULONG_PTR) this);
+  else
+    QueueUserAPC (async_create, GetCurrentThread (), (ULONG_PTR) this);
+}
+
 void
 cygthread::create ()
 {
