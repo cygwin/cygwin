@@ -206,6 +206,8 @@ public: /* Do NOT remove this public: line, it's a marker for gentls_offsets. */
   /* A non-incyg signal delivery is armed and will be completed by
      sigdelegate_handler() on this thread. */
   volatile bool sigdelegate_armed;
+  /* Stack pointer of the thread when the delivery was armed. */
+  uintptr_t sigdelegate_sp;
 
 public: /* Do NOT remove this public: line, it's a marker for gentls_offsets. */
   void init_thread (void *, DWORD (*) (void *, void *));
