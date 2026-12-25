@@ -1,6 +1,7 @@
 ## General sources.
 %C%_ELIX_SOURCES = \
   %D%/chk_fail.c \
+  %D%/stack_chk_fail.c \
   %D%/stack_protector.c
 
 ## String sources.

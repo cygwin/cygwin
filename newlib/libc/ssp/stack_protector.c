@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <ssp/ssp.h>
 
 #if defined(__AMDGCN__) || defined(__nvptx__)
 /* Global constructors not supported on this target, yet.  */
@@ -30,16 +31,6 @@ __stack_chk_init (void)
 #endif
 }
 #endif
-
-void
-__attribute__((__noreturn__))
-__stack_chk_fail (void)
-{
-  char msg[] = "*** stack smashing detected ***: terminated\n";
-  write (2, msg, strlen (msg));
-  raise (SIGABRT);
-  _exit (127);
-}
 
 #ifdef __ELF__
 void

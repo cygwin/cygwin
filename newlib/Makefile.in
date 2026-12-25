@@ -1659,6 +1659,7 @@ am__objects_28 = libc/reent/libc_a-execr.$(OBJEXT)
 @HAVE_STDIO_DIR_TRUE@	libc/ssp/libc_a-vsnprintf_chk.$(OBJEXT) \
 @HAVE_STDIO_DIR_TRUE@	libc/ssp/libc_a-vsprintf_chk.$(OBJEXT)
 am__objects_51 = libc/ssp/libc_a-chk_fail.$(OBJEXT) \
+	libc/ssp/libc_a-stack_chk_fail.$(OBJEXT) \
 	libc/ssp/libc_a-stack_protector.$(OBJEXT) \
 	libc/ssp/libc_a-memcpy_chk.$(OBJEXT) \
 	libc/ssp/libc_a-memmove_chk.$(OBJEXT) \
@@ -4799,12 +4800,13 @@ libc_iconv_mkdeps_outputs = \
 @HAVE_XDR_DIR_TRUE@libc_xdr_EXTRA_SRC = \
 @HAVE_XDR_DIR_TRUE@	libc/xdr/xdr_float_vax.c
 
-libc_ssp_ELIX_SOURCES = libc/ssp/chk_fail.c libc/ssp/stack_protector.c \
-	libc/ssp/memcpy_chk.c libc/ssp/memmove_chk.c \
-	libc/ssp/mempcpy_chk.c libc/ssp/memset_chk.c \
-	libc/ssp/stpcpy_chk.c libc/ssp/stpncpy_chk.c \
-	libc/ssp/strcat_chk.c libc/ssp/strcpy_chk.c \
-	libc/ssp/strncat_chk.c libc/ssp/strncpy_chk.c $(am__append_40)
+libc_ssp_ELIX_SOURCES = libc/ssp/chk_fail.c libc/ssp/stack_chk_fail.c \
+	libc/ssp/stack_protector.c libc/ssp/memcpy_chk.c \
+	libc/ssp/memmove_chk.c libc/ssp/mempcpy_chk.c \
+	libc/ssp/memset_chk.c libc/ssp/stpcpy_chk.c \
+	libc/ssp/stpncpy_chk.c libc/ssp/strcat_chk.c \
+	libc/ssp/strcpy_chk.c libc/ssp/strncat_chk.c \
+	libc/ssp/strncpy_chk.c $(am__append_40)
 @HAVE_LIBC_SYS_ARM_DIR_TRUE@AM_CPPFLAGS_libc_sys_arm = -I$(srcdir)/libc/machine/arm
 @HAVE_LIBC_MACHINE_CRIS_TRUE@libc_machine_cris_libic_a_SOURCES = 
 @HAVE_LIBC_MACHINE_CRIS_TRUE@libc_machine_cris_libic_a_LIBADD = \
@@ -7302,6 +7304,8 @@ libc/ssp/$(DEPDIR)/$(am__dirstamp):
 	@$(MKDIR_P) libc/ssp/$(DEPDIR)
 	@: > libc/ssp/$(DEPDIR)/$(am__dirstamp)
 libc/ssp/libc_a-chk_fail.$(OBJEXT): libc/ssp/$(am__dirstamp) \
+	libc/ssp/$(DEPDIR)/$(am__dirstamp)
+libc/ssp/libc_a-stack_chk_fail.$(OBJEXT): libc/ssp/$(am__dirstamp) \
 	libc/ssp/$(DEPDIR)/$(am__dirstamp)
 libc/ssp/libc_a-stack_protector.$(OBJEXT): libc/ssp/$(am__dirstamp) \
 	libc/ssp/$(DEPDIR)/$(am__dirstamp)
@@ -13795,6 +13799,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@libc/ssp/$(DEPDIR)/libc_a-memset_chk.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/ssp/$(DEPDIR)/libc_a-snprintf_chk.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/ssp/$(DEPDIR)/libc_a-sprintf_chk.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@libc/ssp/$(DEPDIR)/libc_a-stack_chk_fail.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/ssp/$(DEPDIR)/libc_a-stack_protector.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/ssp/$(DEPDIR)/libc_a-stpcpy_chk.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/ssp/$(DEPDIR)/libc_a-stpncpy_chk.Po@am__quote@
@@ -31548,6 +31553,20 @@ libc/ssp/libc_a-chk_fail.obj: libc/ssp/chk_fail.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/ssp/chk_fail.c' object='libc/ssp/libc_a-chk_fail.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/ssp/libc_a-chk_fail.obj `if test -f 'libc/ssp/chk_fail.c'; then $(CYGPATH_W) 'libc/ssp/chk_fail.c'; else $(CYGPATH_W) '$(srcdir)/libc/ssp/chk_fail.c'; fi`
+
+libc/ssp/libc_a-stack_chk_fail.o: libc/ssp/stack_chk_fail.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/ssp/libc_a-stack_chk_fail.o -MD -MP -MF libc/ssp/$(DEPDIR)/libc_a-stack_chk_fail.Tpo -c -o libc/ssp/libc_a-stack_chk_fail.o `test -f 'libc/ssp/stack_chk_fail.c' || echo '$(srcdir)/'`libc/ssp/stack_chk_fail.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/ssp/$(DEPDIR)/libc_a-stack_chk_fail.Tpo libc/ssp/$(DEPDIR)/libc_a-stack_chk_fail.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/ssp/stack_chk_fail.c' object='libc/ssp/libc_a-stack_chk_fail.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/ssp/libc_a-stack_chk_fail.o `test -f 'libc/ssp/stack_chk_fail.c' || echo '$(srcdir)/'`libc/ssp/stack_chk_fail.c
+
+libc/ssp/libc_a-stack_chk_fail.obj: libc/ssp/stack_chk_fail.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/ssp/libc_a-stack_chk_fail.obj -MD -MP -MF libc/ssp/$(DEPDIR)/libc_a-stack_chk_fail.Tpo -c -o libc/ssp/libc_a-stack_chk_fail.obj `if test -f 'libc/ssp/stack_chk_fail.c'; then $(CYGPATH_W) 'libc/ssp/stack_chk_fail.c'; else $(CYGPATH_W) '$(srcdir)/libc/ssp/stack_chk_fail.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/ssp/$(DEPDIR)/libc_a-stack_chk_fail.Tpo libc/ssp/$(DEPDIR)/libc_a-stack_chk_fail.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/ssp/stack_chk_fail.c' object='libc/ssp/libc_a-stack_chk_fail.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/ssp/libc_a-stack_chk_fail.obj `if test -f 'libc/ssp/stack_chk_fail.c'; then $(CYGPATH_W) 'libc/ssp/stack_chk_fail.c'; else $(CYGPATH_W) '$(srcdir)/libc/ssp/stack_chk_fail.c'; fi`
 
 libc/ssp/libc_a-stack_protector.o: libc/ssp/stack_protector.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/ssp/libc_a-stack_protector.o -MD -MP -MF libc/ssp/$(DEPDIR)/libc_a-stack_protector.Tpo -c -o libc/ssp/libc_a-stack_protector.o `test -f 'libc/ssp/stack_protector.c' || echo '$(srcdir)/'`libc/ssp/stack_protector.c
