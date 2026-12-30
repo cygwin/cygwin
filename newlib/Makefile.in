@@ -880,6 +880,8 @@ check_PROGRAMS =
 @HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/strcat.c \
 @HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/strchr-asm.S \
 @HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/strchr.c \
+@HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/strchrnul-asm.S \
+@HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/strchrnul.c \
 @HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/strcmp-asm.S \
 @HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/strcmp.S \
 @HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/strcpy-asm.S \
@@ -901,7 +903,9 @@ check_PROGRAMS =
 @HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/strrchr-asm.S \
 @HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/strrchr.c \
 @HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/strspn-asm.S \
-@HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/strspn.c
+@HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/strspn.c \
+@HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/strstr-asm.S \
+@HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/strstr.c
 
 @HAVE_LIBC_MACHINE_RL78_TRUE@am__append_116 = libc/machine/rl78/setjmp.S
 @HAVE_LIBC_MACHINE_RX_TRUE@am__append_117 = \
@@ -2252,6 +2256,8 @@ am__objects_51 = libc/ssp/libc_a-chk_fail.$(OBJEXT) \
 @HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/libc_a-strcat.$(OBJEXT) \
 @HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/libc_a-strchr-asm.$(OBJEXT) \
 @HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/libc_a-strchr.$(OBJEXT) \
+@HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/libc_a-strchrnul-asm.$(OBJEXT) \
+@HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/libc_a-strchrnul.$(OBJEXT) \
 @HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/libc_a-strcmp-asm.$(OBJEXT) \
 @HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/libc_a-strcmp.$(OBJEXT) \
 @HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/libc_a-strcpy-asm.$(OBJEXT) \
@@ -2273,7 +2279,9 @@ am__objects_51 = libc/ssp/libc_a-chk_fail.$(OBJEXT) \
 @HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/libc_a-strrchr-asm.$(OBJEXT) \
 @HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/libc_a-strrchr.$(OBJEXT) \
 @HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/libc_a-strspn-asm.$(OBJEXT) \
-@HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/libc_a-strspn.$(OBJEXT)
+@HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/libc_a-strspn.$(OBJEXT) \
+@HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/libc_a-strstr-asm.$(OBJEXT) \
+@HAVE_LIBC_MACHINE_RISCV_TRUE@	libc/machine/riscv/libc_a-strstr.$(OBJEXT)
 @HAVE_LIBC_MACHINE_RL78_TRUE@am__objects_126 = libc/machine/rl78/libc_a-setjmp.$(OBJEXT)
 @HAVE_LIBC_MACHINE_RX_TRUE@am__objects_127 = libc/machine/rx/libc_a-setjmp.$(OBJEXT) \
 @HAVE_LIBC_MACHINE_RX_TRUE@	libc/machine/rx/libc_a-strncmp.$(OBJEXT) \
@@ -9435,6 +9443,12 @@ libc/machine/riscv/libc_a-strchr-asm.$(OBJEXT):  \
 libc/machine/riscv/libc_a-strchr.$(OBJEXT):  \
 	libc/machine/riscv/$(am__dirstamp) \
 	libc/machine/riscv/$(DEPDIR)/$(am__dirstamp)
+libc/machine/riscv/libc_a-strchrnul-asm.$(OBJEXT):  \
+	libc/machine/riscv/$(am__dirstamp) \
+	libc/machine/riscv/$(DEPDIR)/$(am__dirstamp)
+libc/machine/riscv/libc_a-strchrnul.$(OBJEXT):  \
+	libc/machine/riscv/$(am__dirstamp) \
+	libc/machine/riscv/$(DEPDIR)/$(am__dirstamp)
 libc/machine/riscv/libc_a-strcmp-asm.$(OBJEXT):  \
 	libc/machine/riscv/$(am__dirstamp) \
 	libc/machine/riscv/$(DEPDIR)/$(am__dirstamp)
@@ -9499,6 +9513,12 @@ libc/machine/riscv/libc_a-strspn-asm.$(OBJEXT):  \
 	libc/machine/riscv/$(am__dirstamp) \
 	libc/machine/riscv/$(DEPDIR)/$(am__dirstamp)
 libc/machine/riscv/libc_a-strspn.$(OBJEXT):  \
+	libc/machine/riscv/$(am__dirstamp) \
+	libc/machine/riscv/$(DEPDIR)/$(am__dirstamp)
+libc/machine/riscv/libc_a-strstr-asm.$(OBJEXT):  \
+	libc/machine/riscv/$(am__dirstamp) \
+	libc/machine/riscv/$(DEPDIR)/$(am__dirstamp)
+libc/machine/riscv/libc_a-strstr.$(OBJEXT):  \
 	libc/machine/riscv/$(am__dirstamp) \
 	libc/machine/riscv/$(DEPDIR)/$(am__dirstamp)
 libc/machine/rl78/$(am__dirstamp):
@@ -13479,6 +13499,8 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/riscv/$(DEPDIR)/libc_a-strcat.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/riscv/$(DEPDIR)/libc_a-strchr-asm.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/riscv/$(DEPDIR)/libc_a-strchr.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@libc/machine/riscv/$(DEPDIR)/libc_a-strchrnul-asm.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@libc/machine/riscv/$(DEPDIR)/libc_a-strchrnul.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/riscv/$(DEPDIR)/libc_a-strcmp-asm.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/riscv/$(DEPDIR)/libc_a-strcmp.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/riscv/$(DEPDIR)/libc_a-strcpy-asm.Po@am__quote@
@@ -13501,6 +13523,8 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/riscv/$(DEPDIR)/libc_a-strrchr.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/riscv/$(DEPDIR)/libc_a-strspn-asm.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/riscv/$(DEPDIR)/libc_a-strspn.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@libc/machine/riscv/$(DEPDIR)/libc_a-strstr-asm.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@libc/machine/riscv/$(DEPDIR)/libc_a-strstr.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/rl78/$(DEPDIR)/libc_a-setjmp.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/rx/$(DEPDIR)/libc_a-memchr.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@libc/machine/rx/$(DEPDIR)/libc_a-memcpy.Po@am__quote@
@@ -19652,6 +19676,20 @@ libc/machine/riscv/libc_a-strchr-asm.obj: libc/machine/riscv/strchr-asm.S
 @AMDEP_TRUE@@am__fastdepCCAS_FALSE@	DEPDIR=$(DEPDIR) $(CCASDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCCAS_FALSE@	$(AM_V_CPPAS@am__nodep@)$(CCAS) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CCASFLAGS) $(CCASFLAGS) -c -o libc/machine/riscv/libc_a-strchr-asm.obj `if test -f 'libc/machine/riscv/strchr-asm.S'; then $(CYGPATH_W) 'libc/machine/riscv/strchr-asm.S'; else $(CYGPATH_W) '$(srcdir)/libc/machine/riscv/strchr-asm.S'; fi`
 
+libc/machine/riscv/libc_a-strchrnul-asm.o: libc/machine/riscv/strchrnul-asm.S
+@am__fastdepCCAS_TRUE@	$(AM_V_CPPAS)$(CCAS) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CCASFLAGS) $(CCASFLAGS) -MT libc/machine/riscv/libc_a-strchrnul-asm.o -MD -MP -MF libc/machine/riscv/$(DEPDIR)/libc_a-strchrnul-asm.Tpo -c -o libc/machine/riscv/libc_a-strchrnul-asm.o `test -f 'libc/machine/riscv/strchrnul-asm.S' || echo '$(srcdir)/'`libc/machine/riscv/strchrnul-asm.S
+@am__fastdepCCAS_TRUE@	$(AM_V_at)$(am__mv) libc/machine/riscv/$(DEPDIR)/libc_a-strchrnul-asm.Tpo libc/machine/riscv/$(DEPDIR)/libc_a-strchrnul-asm.Po
+@AMDEP_TRUE@@am__fastdepCCAS_FALSE@	$(AM_V_CPPAS)source='libc/machine/riscv/strchrnul-asm.S' object='libc/machine/riscv/libc_a-strchrnul-asm.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCCAS_FALSE@	DEPDIR=$(DEPDIR) $(CCASDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCCAS_FALSE@	$(AM_V_CPPAS@am__nodep@)$(CCAS) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CCASFLAGS) $(CCASFLAGS) -c -o libc/machine/riscv/libc_a-strchrnul-asm.o `test -f 'libc/machine/riscv/strchrnul-asm.S' || echo '$(srcdir)/'`libc/machine/riscv/strchrnul-asm.S
+
+libc/machine/riscv/libc_a-strchrnul-asm.obj: libc/machine/riscv/strchrnul-asm.S
+@am__fastdepCCAS_TRUE@	$(AM_V_CPPAS)$(CCAS) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CCASFLAGS) $(CCASFLAGS) -MT libc/machine/riscv/libc_a-strchrnul-asm.obj -MD -MP -MF libc/machine/riscv/$(DEPDIR)/libc_a-strchrnul-asm.Tpo -c -o libc/machine/riscv/libc_a-strchrnul-asm.obj `if test -f 'libc/machine/riscv/strchrnul-asm.S'; then $(CYGPATH_W) 'libc/machine/riscv/strchrnul-asm.S'; else $(CYGPATH_W) '$(srcdir)/libc/machine/riscv/strchrnul-asm.S'; fi`
+@am__fastdepCCAS_TRUE@	$(AM_V_at)$(am__mv) libc/machine/riscv/$(DEPDIR)/libc_a-strchrnul-asm.Tpo libc/machine/riscv/$(DEPDIR)/libc_a-strchrnul-asm.Po
+@AMDEP_TRUE@@am__fastdepCCAS_FALSE@	$(AM_V_CPPAS)source='libc/machine/riscv/strchrnul-asm.S' object='libc/machine/riscv/libc_a-strchrnul-asm.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCCAS_FALSE@	DEPDIR=$(DEPDIR) $(CCASDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCCAS_FALSE@	$(AM_V_CPPAS@am__nodep@)$(CCAS) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CCASFLAGS) $(CCASFLAGS) -c -o libc/machine/riscv/libc_a-strchrnul-asm.obj `if test -f 'libc/machine/riscv/strchrnul-asm.S'; then $(CYGPATH_W) 'libc/machine/riscv/strchrnul-asm.S'; else $(CYGPATH_W) '$(srcdir)/libc/machine/riscv/strchrnul-asm.S'; fi`
+
 libc/machine/riscv/libc_a-strcmp-asm.o: libc/machine/riscv/strcmp-asm.S
 @am__fastdepCCAS_TRUE@	$(AM_V_CPPAS)$(CCAS) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CCASFLAGS) $(CCASFLAGS) -MT libc/machine/riscv/libc_a-strcmp-asm.o -MD -MP -MF libc/machine/riscv/$(DEPDIR)/libc_a-strcmp-asm.Tpo -c -o libc/machine/riscv/libc_a-strcmp-asm.o `test -f 'libc/machine/riscv/strcmp-asm.S' || echo '$(srcdir)/'`libc/machine/riscv/strcmp-asm.S
 @am__fastdepCCAS_TRUE@	$(AM_V_at)$(am__mv) libc/machine/riscv/$(DEPDIR)/libc_a-strcmp-asm.Tpo libc/machine/riscv/$(DEPDIR)/libc_a-strcmp-asm.Po
@@ -19819,6 +19857,20 @@ libc/machine/riscv/libc_a-strspn-asm.obj: libc/machine/riscv/strspn-asm.S
 @AMDEP_TRUE@@am__fastdepCCAS_FALSE@	$(AM_V_CPPAS)source='libc/machine/riscv/strspn-asm.S' object='libc/machine/riscv/libc_a-strspn-asm.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCCAS_FALSE@	DEPDIR=$(DEPDIR) $(CCASDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCCAS_FALSE@	$(AM_V_CPPAS@am__nodep@)$(CCAS) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CCASFLAGS) $(CCASFLAGS) -c -o libc/machine/riscv/libc_a-strspn-asm.obj `if test -f 'libc/machine/riscv/strspn-asm.S'; then $(CYGPATH_W) 'libc/machine/riscv/strspn-asm.S'; else $(CYGPATH_W) '$(srcdir)/libc/machine/riscv/strspn-asm.S'; fi`
+
+libc/machine/riscv/libc_a-strstr-asm.o: libc/machine/riscv/strstr-asm.S
+@am__fastdepCCAS_TRUE@	$(AM_V_CPPAS)$(CCAS) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CCASFLAGS) $(CCASFLAGS) -MT libc/machine/riscv/libc_a-strstr-asm.o -MD -MP -MF libc/machine/riscv/$(DEPDIR)/libc_a-strstr-asm.Tpo -c -o libc/machine/riscv/libc_a-strstr-asm.o `test -f 'libc/machine/riscv/strstr-asm.S' || echo '$(srcdir)/'`libc/machine/riscv/strstr-asm.S
+@am__fastdepCCAS_TRUE@	$(AM_V_at)$(am__mv) libc/machine/riscv/$(DEPDIR)/libc_a-strstr-asm.Tpo libc/machine/riscv/$(DEPDIR)/libc_a-strstr-asm.Po
+@AMDEP_TRUE@@am__fastdepCCAS_FALSE@	$(AM_V_CPPAS)source='libc/machine/riscv/strstr-asm.S' object='libc/machine/riscv/libc_a-strstr-asm.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCCAS_FALSE@	DEPDIR=$(DEPDIR) $(CCASDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCCAS_FALSE@	$(AM_V_CPPAS@am__nodep@)$(CCAS) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CCASFLAGS) $(CCASFLAGS) -c -o libc/machine/riscv/libc_a-strstr-asm.o `test -f 'libc/machine/riscv/strstr-asm.S' || echo '$(srcdir)/'`libc/machine/riscv/strstr-asm.S
+
+libc/machine/riscv/libc_a-strstr-asm.obj: libc/machine/riscv/strstr-asm.S
+@am__fastdepCCAS_TRUE@	$(AM_V_CPPAS)$(CCAS) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CCASFLAGS) $(CCASFLAGS) -MT libc/machine/riscv/libc_a-strstr-asm.obj -MD -MP -MF libc/machine/riscv/$(DEPDIR)/libc_a-strstr-asm.Tpo -c -o libc/machine/riscv/libc_a-strstr-asm.obj `if test -f 'libc/machine/riscv/strstr-asm.S'; then $(CYGPATH_W) 'libc/machine/riscv/strstr-asm.S'; else $(CYGPATH_W) '$(srcdir)/libc/machine/riscv/strstr-asm.S'; fi`
+@am__fastdepCCAS_TRUE@	$(AM_V_at)$(am__mv) libc/machine/riscv/$(DEPDIR)/libc_a-strstr-asm.Tpo libc/machine/riscv/$(DEPDIR)/libc_a-strstr-asm.Po
+@AMDEP_TRUE@@am__fastdepCCAS_FALSE@	$(AM_V_CPPAS)source='libc/machine/riscv/strstr-asm.S' object='libc/machine/riscv/libc_a-strstr-asm.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCCAS_FALSE@	DEPDIR=$(DEPDIR) $(CCASDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCCAS_FALSE@	$(AM_V_CPPAS@am__nodep@)$(CCAS) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CCASFLAGS) $(CCASFLAGS) -c -o libc/machine/riscv/libc_a-strstr-asm.obj `if test -f 'libc/machine/riscv/strstr-asm.S'; then $(CYGPATH_W) 'libc/machine/riscv/strstr-asm.S'; else $(CYGPATH_W) '$(srcdir)/libc/machine/riscv/strstr-asm.S'; fi`
 
 libc/machine/rl78/libc_a-setjmp.o: libc/machine/rl78/setjmp.S
 @am__fastdepCCAS_TRUE@	$(AM_V_CPPAS)$(CCAS) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CCASFLAGS) $(CCASFLAGS) -MT libc/machine/rl78/libc_a-setjmp.o -MD -MP -MF libc/machine/rl78/$(DEPDIR)/libc_a-setjmp.Tpo -c -o libc/machine/rl78/libc_a-setjmp.o `test -f 'libc/machine/rl78/setjmp.S' || echo '$(srcdir)/'`libc/machine/rl78/setjmp.S
@@ -35852,6 +35904,20 @@ libc/machine/riscv/libc_a-strchr.obj: libc/machine/riscv/strchr.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/machine/riscv/libc_a-strchr.obj `if test -f 'libc/machine/riscv/strchr.c'; then $(CYGPATH_W) 'libc/machine/riscv/strchr.c'; else $(CYGPATH_W) '$(srcdir)/libc/machine/riscv/strchr.c'; fi`
 
+libc/machine/riscv/libc_a-strchrnul.o: libc/machine/riscv/strchrnul.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/machine/riscv/libc_a-strchrnul.o -MD -MP -MF libc/machine/riscv/$(DEPDIR)/libc_a-strchrnul.Tpo -c -o libc/machine/riscv/libc_a-strchrnul.o `test -f 'libc/machine/riscv/strchrnul.c' || echo '$(srcdir)/'`libc/machine/riscv/strchrnul.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/machine/riscv/$(DEPDIR)/libc_a-strchrnul.Tpo libc/machine/riscv/$(DEPDIR)/libc_a-strchrnul.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/machine/riscv/strchrnul.c' object='libc/machine/riscv/libc_a-strchrnul.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/machine/riscv/libc_a-strchrnul.o `test -f 'libc/machine/riscv/strchrnul.c' || echo '$(srcdir)/'`libc/machine/riscv/strchrnul.c
+
+libc/machine/riscv/libc_a-strchrnul.obj: libc/machine/riscv/strchrnul.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/machine/riscv/libc_a-strchrnul.obj -MD -MP -MF libc/machine/riscv/$(DEPDIR)/libc_a-strchrnul.Tpo -c -o libc/machine/riscv/libc_a-strchrnul.obj `if test -f 'libc/machine/riscv/strchrnul.c'; then $(CYGPATH_W) 'libc/machine/riscv/strchrnul.c'; else $(CYGPATH_W) '$(srcdir)/libc/machine/riscv/strchrnul.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/machine/riscv/$(DEPDIR)/libc_a-strchrnul.Tpo libc/machine/riscv/$(DEPDIR)/libc_a-strchrnul.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/machine/riscv/strchrnul.c' object='libc/machine/riscv/libc_a-strchrnul.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/machine/riscv/libc_a-strchrnul.obj `if test -f 'libc/machine/riscv/strchrnul.c'; then $(CYGPATH_W) 'libc/machine/riscv/strchrnul.c'; else $(CYGPATH_W) '$(srcdir)/libc/machine/riscv/strchrnul.c'; fi`
+
 libc/machine/riscv/libc_a-strcpy.o: libc/machine/riscv/strcpy.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/machine/riscv/libc_a-strcpy.o -MD -MP -MF libc/machine/riscv/$(DEPDIR)/libc_a-strcpy.Tpo -c -o libc/machine/riscv/libc_a-strcpy.o `test -f 'libc/machine/riscv/strcpy.c' || echo '$(srcdir)/'`libc/machine/riscv/strcpy.c
 @am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/machine/riscv/$(DEPDIR)/libc_a-strcpy.Tpo libc/machine/riscv/$(DEPDIR)/libc_a-strcpy.Po
@@ -35991,6 +36057,20 @@ libc/machine/riscv/libc_a-strspn.obj: libc/machine/riscv/strspn.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/machine/riscv/strspn.c' object='libc/machine/riscv/libc_a-strspn.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/machine/riscv/libc_a-strspn.obj `if test -f 'libc/machine/riscv/strspn.c'; then $(CYGPATH_W) 'libc/machine/riscv/strspn.c'; else $(CYGPATH_W) '$(srcdir)/libc/machine/riscv/strspn.c'; fi`
+
+libc/machine/riscv/libc_a-strstr.o: libc/machine/riscv/strstr.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/machine/riscv/libc_a-strstr.o -MD -MP -MF libc/machine/riscv/$(DEPDIR)/libc_a-strstr.Tpo -c -o libc/machine/riscv/libc_a-strstr.o `test -f 'libc/machine/riscv/strstr.c' || echo '$(srcdir)/'`libc/machine/riscv/strstr.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/machine/riscv/$(DEPDIR)/libc_a-strstr.Tpo libc/machine/riscv/$(DEPDIR)/libc_a-strstr.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/machine/riscv/strstr.c' object='libc/machine/riscv/libc_a-strstr.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/machine/riscv/libc_a-strstr.o `test -f 'libc/machine/riscv/strstr.c' || echo '$(srcdir)/'`libc/machine/riscv/strstr.c
+
+libc/machine/riscv/libc_a-strstr.obj: libc/machine/riscv/strstr.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/machine/riscv/libc_a-strstr.obj -MD -MP -MF libc/machine/riscv/$(DEPDIR)/libc_a-strstr.Tpo -c -o libc/machine/riscv/libc_a-strstr.obj `if test -f 'libc/machine/riscv/strstr.c'; then $(CYGPATH_W) 'libc/machine/riscv/strstr.c'; else $(CYGPATH_W) '$(srcdir)/libc/machine/riscv/strstr.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) libc/machine/riscv/$(DEPDIR)/libc_a-strstr.Tpo libc/machine/riscv/$(DEPDIR)/libc_a-strstr.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='libc/machine/riscv/strstr.c' object='libc/machine/riscv/libc_a-strstr.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -c -o libc/machine/riscv/libc_a-strstr.obj `if test -f 'libc/machine/riscv/strstr.c'; then $(CYGPATH_W) 'libc/machine/riscv/strstr.c'; else $(CYGPATH_W) '$(srcdir)/libc/machine/riscv/strstr.c'; fi`
 
 libc/machine/sparc/libc_a-scan.o: libc/machine/sparc/scan.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(libc_a_CPPFLAGS) $(CPPFLAGS) $(libc_a_CFLAGS) $(CFLAGS) -MT libc/machine/sparc/libc_a-scan.o -MD -MP -MF libc/machine/sparc/$(DEPDIR)/libc_a-scan.Tpo -c -o libc/machine/sparc/libc_a-scan.o `test -f 'libc/machine/sparc/scan.c' || echo '$(srcdir)/'`libc/machine/sparc/scan.c
